@@ -12,7 +12,7 @@ interface Options {
     data: FormData;
     policy: FilePolicy;
     current: StoredFile[];
-    persist: (images: StoredFile[]) => Promise<void>;
+    persist?: (images: StoredFile[]) => Promise<void>;
     manifestName?: string;
     filesName?: string;
     scope: string
@@ -107,7 +107,7 @@ export const syncFiles = async ({
     });
 
     try {
-        await persist(finalFiles);
+        await persist?.(finalFiles);
     } 
     catch(error) {
         console.error(error);

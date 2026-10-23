@@ -75,10 +75,8 @@ export const deleteUserById = async (id: string) => {
 }
 
 export const getUsersAdmin = async (parsedParams: ReturnType<typeof parseUserParams>) => {
-    const where = buildUserSearchWhere(parsedParams);
-
     return await db.query.users.findMany({
-        where: where,
+        where: buildUserSearchWhere(parsedParams),
         limit: parsedParams.pageSize,
         offset: (parsedParams.page - 1) * parsedParams.pageSize,
         orderBy: getUserOrderBy(parsedParams.sortField, parsedParams.sortOrder),

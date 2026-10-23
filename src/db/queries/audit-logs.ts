@@ -63,10 +63,8 @@ export const getAuditLogs = async () => {
 }
 
 export const getAuditLogsAdmin = async (parsedParams: ReturnType<typeof parseAuditLogParams>) => {
-    const where = buildAuditLogSearchWhere(parsedParams);
-
     return await db.query.auditLogs.findMany({
-        where: where,
+        where: buildAuditLogSearchWhere(parsedParams),
         limit: parsedParams.pageSize,
         offset: (parsedParams.page - 1) * parsedParams.pageSize,
         orderBy: getAuditLogOrderBy(parsedParams.sortField, parsedParams.sortOrder),

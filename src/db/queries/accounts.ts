@@ -50,11 +50,9 @@ export const deleteOAuthAccountById = async (id: string) => {
 }
 
 export const getOAuthAccountsAdmin = async (parsedParams: ReturnType<typeof parseAccountsParams>) => {
-    const where = buildAccountSearchWhere(parsedParams);
-
     return await db.query.accounts.findMany({
-        where: where,
-        with: { user: true },
+        with: {user: true},
+        where: buildAccountSearchWhere(parsedParams),
         limit: parsedParams.pageSize,
         offset: (parsedParams.page - 1) * parsedParams.pageSize,
         orderBy: getAccountOrderBy(parsedParams.sortField, parsedParams.sortOrder),

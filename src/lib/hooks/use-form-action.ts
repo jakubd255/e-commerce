@@ -1,6 +1,7 @@
 import { useActionState } from "react";
 import { toast } from "sonner";
 import { ActionResult, handleActionResult } from "../utils/action-result";
+import { unstable_rethrow } from "next/navigation";
 
 export function useFormAction<ActionResponse extends ActionResult>(
     actionFn: (prevState: any, formData: FormData) => Promise<ActionResponse>,
@@ -19,6 +20,8 @@ export function useFormAction<ActionResponse extends ActionResult>(
             result = await actionFn(prevState, formData);
         } 
         catch(error) {
+            unstable_rethrow(error);
+            
             console.error("Form action error:", error);
             toast.error("An unexpected connection error occurred.");
             
