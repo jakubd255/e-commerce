@@ -15,23 +15,22 @@ const variantSchema = z.object({
     sku: z.string().trim().transform(v => v || null)
 });
 
-const norm = (s: string) => s.trim().replace(/\s+/g, " ");
-const optionText = z.string().transform(norm).pipe(z.string().min(1).max(50));
-
-export const addProductSchema = z.object({
-    name: z.string().trim().min(2, "Min. 2 characters").max(200),
-    slug: z.string().trim().max(200).regex(slugRegex, "Only lowercase letters, digits and dashes"),
+const productBaseSchema = z.object({
+    name: z.string().trim().min(2).max(200),
+    slug: z.string().trim().min(2).max(200).regex(slugRegex, "Only lowercase letters, digits and dashes"),
     categoryId: z.string().min(10),
     description: z.string().trim().max(5000),
     active: z.string().optional().transform(v => v === "on"),
     variants: jsonField(z.array(variantSchema).min(1, "Add at least one variant").max(100))
-})
-.transform(d => ({
+});
+
+const transformProduct = (d: z.output<typeof productBaseSchema>) => ({
     ...d,
     slug: d.slug || generateSlug(d.name),
-    optionNames: Object.keys(d.variants[0].options),
-}))
-.superRefine((d, ctx) => {
+    optionNames: Object.keys(d.variants[0].options)
+});
+
+const refineProduct = (d: ReturnType<typeof transformProduct>, ctx: z.RefinementCtx) => {
     if(!d.slug) ctx.addIssue({code: "custom", path: ["slug"], message: "Enter a slug"});
 
     const seen = new Set<string>();
@@ -47,6 +46,22 @@ export const addProductSchema = z.object({
         }
         seen.add(key);
     });
-});
+};
+
+export const addProductSchema = productBaseSchema
+    .transform(transformProduct)
+    .superRefine(refineProduct);
+
+export const updateProductSchema = productBaseSchema
+    .extend({
+        id: z.string().min(10)
+    })
+    .transform(d => ({
+        ...d,
+        slug: d.slug || generateSlug(d.name),
+        optionNames: Object.keys(d.variants[0].options),
+    }))
+    .superRefine(refineProduct);
 
 export type ProductData = z.infer<typeof addProductSchema>;
+export type UpdateProductData = z.infer<typeof updateProductSchema>;

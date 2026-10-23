@@ -6,7 +6,7 @@ import { relations } from "drizzle-orm";
 export const cartItems = pgTable("cart_items", {
     id: text().primaryKey().notNull(),
     cartId: text().references(() => carts.id).notNull(),
-    variantId: text().references(() => productVariants.id).notNull(),
+    variantId: text().references(() => productVariants.id, {onDelete: "restrict"}).notNull(),
     quantity: integer().notNull(),
     createdAt: timestamp({withTimezone: true}).defaultNow().notNull()
 });

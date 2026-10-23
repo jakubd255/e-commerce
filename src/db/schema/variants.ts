@@ -4,7 +4,7 @@ import { relations, sql } from "drizzle-orm";
 
 export const productVariants = pgTable("product_variants", {
     id: text().primaryKey().notNull(),
-    productId: text().references(() => products.id).notNull(),
+    productId: text().references(() => products.id, {onDelete: "cascade"}).notNull(),
     sku: varchar({length: 100}).notNull().unique(),
     options: jsonb().$type<Record<string, string>>().notNull().default({}),
     price: integer().notNull(),

@@ -33,6 +33,39 @@ export const createProduct = async (input: ProductData, images: StoredFile[]) =>
     });
 }
 
+export const getProductById = async (id: string) => {
+    return await db.query.products.findFirst({
+        with: {
+            variants: true,
+            category: true
+        },
+        where: eq(products.id, id)
+    });
+}
+
+export const updateProduct = async (id: string, input: ProductData, images: StoredFile[]) => {
+    const {variants, ...product} = input;
+
+    await db.transaction(async tx => {
+        const [updated] = await tx
+            .update(products)
+            .set({images, ...product})
+            .where(eq(products.id, id))
+            .returning({id: products.id});
+
+        //TODO: Finish updating variants
+
+        return updated.id;
+    });
+}
+
+export const deleteProductById = async (id: string) => {
+    return await db
+        .delete(products)
+        .where(eq(products.id, id))
+        .returning();
+}
+
 type Scope = "public" | "all";
 
 const buildWhere = (params: ReturnType<typeof parseProductParams>, visibility: Scope) => {

@@ -14,7 +14,7 @@ export default function DeleteCategoryDialog({category}: Props) {
 
     return(
         <ActionDialog
-            title="Delete category?"
+            title="Delete category"
             description={
                 `This will permanently delete "${category.name}" and all of its subcategories. ` +
                 `Products assigned to this category or its subcategories may be deleted as well. ` +

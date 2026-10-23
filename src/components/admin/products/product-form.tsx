@@ -20,17 +20,32 @@ import FormSubmitButton from "@/components/kit/form/form-submit-button";
 import { definePolicy, FILE_POLICIES } from "@/lib/upload/policy";
 import useFileInput from "@/lib/upload/use-file-input";
 import FileGallery from "@/components/kit/file-input/file-gallery";
+import { ProductVariant } from "@/db/schema/variants";
+import { Product } from "@/db/schema/products";
+import updateProductAction from "@/actions/products/update-product";
 
 interface Props {
+    product?: Product & {category: Category, variants: ProductVariant[]}
     categories: Category[];
 }
 
-export default function ProductForm({categories}: Props) {
-    const {values, set, bind} = useFormValues({name: "", slug: "", categoryId: "", description: ""});
+export default function ProductForm({product, categories}: Props) {
+    const {values, set, bind} = useFormValues({
+        name: product?.name ?? "", 
+        slug: product?.slug ?? "", 
+        categoryId: product?.categoryId ?? categories.at(0)?.id ?? "", 
+        description: product?.description ?? ""
+    });
     const slugEdited = useRef(false);
 
     const optionDefs = useFormList<OptionDef>([]);
-    const variants = useFormList<VariantRow>([EMPTY_VARIANT]);
+    const variants = useFormList<VariantRow>(
+        product?.variants.map((variant) => ({
+            ...variant,
+            price: String(variant.price/100),
+            stock: String(variant.stock)
+        })) ?? [EMPTY_VARIANT]
+    );
 
     const handleOptionsChange = (next: OptionDef[]) => {
         optionDefs.replace(next);
@@ -48,9 +63,9 @@ export default function ProductForm({categories}: Props) {
     }
 
     const policy = definePolicy(FILE_POLICIES.images, {transport: "auto"});
-    const fileInput = useFileInput([], policy, {scope: "gallery"});
+    const fileInput = useFileInput(product?.images ?? [], policy, {scope: "gallery"});
 
-    const [state, action, pending] = useFormAction(addProductAction);
+    const [state, action, pending] = useFormAction(product ? updateProductAction : addProductAction);
     
     return(
         <div className="max-w-200">
@@ -61,17 +76,20 @@ export default function ProductForm({categories}: Props) {
                             label="Name"
                             {...bind("name")} 
                             onValueChange={handleEditName}
+                            errors={state?.errors?.name}
                         />
                         <TextField 
                             label="Slug"
                             {...bind("slug")} 
                             onValueChange={handleEditSlug}
+                            errors={state?.errors?.slug}
                         />
                         <CategoryField
                             label="Category" 
-                            name="categoryId" 
+                            {...bind("categoryId")}
                             categories={categories}
                             className="w-full"
+                            errors={state?.errors?.categoryId}
                             selectFirst
                         />
                         <TextareaField
@@ -102,10 +120,12 @@ export default function ProductForm({categories}: Props) {
                         onOptionsChange={handleOptionsChange}
                         variants={variants.items}
                         onVariantChange={variants.update}
+                        errors={state?.errors}
                     />
                 </Section>
+                <input type="hidden" name="id" value={product?.id} hidden/>
                 <FormSubmitButton pending={pending}>
-                    Add product
+                    {product ? "Update product" : "Add product"}
                 </FormSubmitButton>
             </Form>
         </div>

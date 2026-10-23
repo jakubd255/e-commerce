@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { generateSku } from "@/lib/shop/products/sku";
 import { rowKey, VariantRow } from "@/lib/shop/products/variants";
 
-
 const COLUMNS = [
     {key: "price", label: "Price (PLN)", inputMode: "decimal"},
     {key: "stock", label: "Stock", inputMode: "numeric"},

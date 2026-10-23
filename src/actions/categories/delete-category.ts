@@ -8,7 +8,8 @@ import { revalidatePath } from "next/cache";
 export default async function deleteCategoryAction(id: string) {
     try {
         await deleteCategoryById(id);
-    } catch (e) {
+    } 
+    catch (e) {
         if(isForeignKeyViolation(e)) {
             return actionFailure().message("Cannot delete. This category still has products or subcategories. Move or delete them first.").build();
         }
