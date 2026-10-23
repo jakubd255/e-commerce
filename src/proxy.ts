@@ -5,6 +5,7 @@ const PUBLIC_ROUTES = [
 ];
 
 const PUBLIC_PREFIXES = [
+    "/",
     "/auth",
     "/api/auth",
     "/api/download",

@@ -43,6 +43,22 @@ export const getProductById = async (id: string) => {
     });
 }
 
+export const getProductBySlug = async (slug: string) => {
+    const product = await db.query.products.findFirst({
+        with: {
+            variants: true,
+            category: true
+        },
+        where: eq(products.slug, slug)
+    });
+    if(!product) return null;
+    
+    return {
+        ...product,
+        ...summarizeVariants(product?.variants ?? [])
+    };
+}
+
 export const updateProduct = async (id: string, input: ProductData, images: StoredFile[]) => {
     const {variants, ...product} = input;
 
@@ -84,7 +100,7 @@ export const getProducts = async (parsedParams: ReturnType<typeof parseProductPa
     
     return rows.map(({variants, ...product}) => ({
         ...product,
-        ...summarizeVariants(variants),
+        ...summarizeVariants(variants)
     }));
 }
 
