@@ -24,7 +24,8 @@ export const columns: ColumnDef<ProductListItem>[] = [
         header: () => (<DataTableColumnHeader accessorKey="name" label="Name"/>)
     },
     {
-        header: "Category",
+        accessorKey: "categoryPath",
+        header: () => (<DataTableColumnHeader accessorKey="categoryPath" label="Category"/>),
         cell: ({row}) => row.original.category.path
     },
     {
