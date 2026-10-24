@@ -1,7 +1,7 @@
 import { parseProductParams } from "@/app/(admin)/admin/products/params";
 import db from "..";
-import { products } from "../schema";
-import { eq, and } from "drizzle-orm";
+import { products, productVariants } from "../schema";
+import { eq, and, asc } from "drizzle-orm";
 import { buildProductSearchWhere, getProductOrderBy } from "../filters/products";
 import { ProductData } from "@/lib/validation/product";
 import { generateIdFromEntropySize } from "lucia";
@@ -26,12 +26,14 @@ export const createProduct = async (input: ProductData, images: StoredFile[]) =>
     });
 }
 
+const productWith = {
+    variants: {orderBy: [asc(productVariants.position), asc(productVariants.id)]},
+    category: true as const
+};
+
 export const getProductById = async (id: string) => {
     const product = await db.query.products.findFirst({
-        with: {
-            variants: true,
-            category: true
-        },
+        with: productWith,
         where: eq(products.id, id)
     });
     if(!product) return null;
@@ -44,10 +46,7 @@ export const getProductById = async (id: string) => {
 
 export const getProductBySlug = async (slug: string) => {
     const product = await db.query.products.findFirst({
-        with: {
-            variants: true,
-            category: true
-        },
+        with: productWith,
         where: eq(products.slug, slug)
     });
     if(!product) return null;
@@ -99,17 +98,14 @@ const buildWhere = (params: ReturnType<typeof parseProductParams>, visibility: S
 
 export const getProducts = async (parsedParams: ReturnType<typeof parseProductParams>, scope: Scope = "public") => {
     const rows = await db.query.products.findMany({
-        with: {
-            variants: true,
-            category: true
-        },
+        with: productWith,
         where: buildWhere(parsedParams, scope),
         orderBy: getProductOrderBy(parsedParams.sortField, parsedParams.sortOrder),
     });
     
-    return rows.map(({variants, ...product}) => ({
+    return rows.map((product) => ({
         ...product,
-        ...summarizeVariants(variants)
+        ...summarizeVariants(product.variants)
     }));
 }
 
