@@ -20,3 +20,14 @@ const findPgError = (e: unknown): PgError | undefined => {
 export const isUniqueViolation = (e: unknown) => findPgError(e)?.code === PG_UNIQUE_VIOLATION;
 export const isForeignKeyViolation = (e: unknown) => findPgError(e)?.code === PG_FOREIGN_KEY_VIOLATION;
 export const constraintOf = (e: unknown) => findPgError(e)?.constraint;
+
+export const withDbErrors = async <T, E>(fn: () => Promise<T>, map: (e: unknown) => E | undefined) => {
+    try {
+        return {ok: true as const, value: await fn()};
+    } 
+    catch(e) {
+        const error = map(e);
+        if(!error) throw e;
+        return {ok: false as const, error};
+    }
+}
