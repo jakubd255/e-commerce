@@ -27,7 +27,7 @@ export default function ProductImagesGallery({images}: Props) {
                     {images.map((img, i) => (
                         <CarouselItem key={img.url}>
                             <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-black">
-                                <img src={img.url} className="object-fit aspect-square"/>
+                                <img src={img.url} className="w-full object-cover aspect-square"/>
                             </div>
                         </CarouselItem>
                     ))}
@@ -47,7 +47,7 @@ export default function ProductImagesGallery({images}: Props) {
                                 : "border-transparent opacity-60 hover:opacity-100"
                         )}
                     >
-                        <img src={img.url} className="object-cover aspect-square"/>
+                        <img src={img.url} className="w-full object-cover aspect-square"/>
                     </button>
                 ))}
             </div>
