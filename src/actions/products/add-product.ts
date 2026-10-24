@@ -46,5 +46,7 @@ export default async function addProductAction(_: unknown, data: FormData) {
     }
 
     revalidatePath("/admin/products");
+    revalidatePath("/products");
+    
     redirect("/admin/products");
 }

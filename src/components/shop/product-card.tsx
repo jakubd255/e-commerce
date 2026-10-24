@@ -22,8 +22,8 @@ export default function ProductCard({product}: Props) {
                 )}
             </Link>
             <CardHeader>
-                <Link href={href}>
-                    <CardTitle className="w-full truncate">
+                <Link href={href} className="block min-w-0">
+                    <CardTitle className="truncate">
                         {product.name}
                     </CardTitle>
                 </Link>

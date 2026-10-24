@@ -13,6 +13,8 @@ const client = new Pool({
 
 const db = drizzle({client, schema});
 
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export default db;
 
 export const adapter = new DrizzlePostgreSQLAdapter(db, sessions, users);

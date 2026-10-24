@@ -41,9 +41,12 @@ export default async function updateProductAction(_: unknown, data: FormData) {
     } 
     catch(e) {
         if(isUniqueViolation(e)) {
+            console.error(e);
+
             if((constraintOf(e) ?? "").includes("sku")) {
                 return actionFailure().errors({variants: ["A SKU is already used by another product"]}).build();
             }
+            
             else return actionFailure().errors({slug: ["This slug is already taken"]}).build();
         }
         if(isForeignKeyViolation(e)) {
@@ -53,5 +56,7 @@ export default async function updateProductAction(_: unknown, data: FormData) {
     }
 
     revalidatePath("/admin/products");
+    revalidatePath("/products");
+    
     redirect("/admin/products");
 }

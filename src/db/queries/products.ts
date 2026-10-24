@@ -1,14 +1,14 @@
 import { parseProductParams } from "@/app/(admin)/admin/products/params";
 import db from "..";
-import { products, productVariants } from "../schema";
+import { products } from "../schema";
 import { eq, and } from "drizzle-orm";
 import { buildProductSearchWhere, getProductOrderBy } from "../filters/products";
-import { assignSkus } from "../../lib/shop/products/sku";
 import { ProductData } from "@/lib/validation/product";
 import { generateIdFromEntropySize } from "lucia";
 import { summarizeVariants } from "@/lib/shop/products/summary";
 import { countTableRows } from "../filters/generic";
 import { StoredFile } from "@/lib/upload/manifest";
+import { insertVariants, syncVariants } from "./variants";
 
 export const createProduct = async (input: ProductData, images: StoredFile[]) => {
     const id = generateIdFromEntropySize(10);
@@ -20,27 +20,26 @@ export const createProduct = async (input: ProductData, images: StoredFile[]) =>
             .values({id, images, ...product})
             .returning({id: products.id});
 
-        await tx.insert(productVariants).values(
-            assignSkus(product.slug, variants).map((v, position) => ({
-                ...v,
-                id: generateIdFromEntropySize(10),
-                productId: created.id,
-                position
-            }))
-        );
+        await insertVariants(tx, created.id, input.slug, variants);
 
         return created.id;
     });
 }
 
 export const getProductById = async (id: string) => {
-    return await db.query.products.findFirst({
+    const product = await db.query.products.findFirst({
         with: {
             variants: true,
             category: true
         },
         where: eq(products.id, id)
     });
+    if(!product) return null;
+
+    return {
+        ...product,
+        ...summarizeVariants(product?.variants ?? [])
+    };
 }
 
 export const getProductBySlug = async (slug: string) => {
@@ -68,11 +67,21 @@ export const updateProduct = async (id: string, input: ProductData, images: Stor
             .set({images, ...product})
             .where(eq(products.id, id))
             .returning({id: products.id});
+        if(!updated) return null;
 
-        //TODO: Finish updating variants
+        await syncVariants(tx, id, product.slug, variants);
 
         return updated.id;
     });
+}
+
+export const updateProductActive = async (id: string, active: boolean) => {
+    const [updated] = await db
+        .update(products)
+        .set({active})
+        .where(eq(products.id, id))
+        .returning();
+    return updated;
 }
 
 export const deleteProductById = async (id: string) => {
