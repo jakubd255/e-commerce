@@ -21,7 +21,8 @@ export const createUser = async (name: string, email: string, rawPassword?: stri
 }
 
 export const countUsersByRole = async (role: Role) => {
-    const [res] = await db.select({count: count()})
+    const [res] = await db
+        .select({count: count()})
         .from(users)
         .where(eq(users.role, role));
     return res.count;
@@ -60,9 +61,9 @@ export const updateUserPassword = async (id: string, rawPassword: string) => {
     const password = hashPassword(rawPassword);
     const res = await db
         .update(users)
-        .set({ password })
+        .set({password})
         .where(eq(users.id, id))
-        .returning({ id: users.id });
+        .returning({id: users.id});
     return res.length > 0;
 };
 

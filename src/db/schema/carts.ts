@@ -5,9 +5,9 @@ import { cartItems } from "./cart-items";
 
 export const carts = pgTable("carts", {
     id: text().primaryKey().notNull(),
-    userId: text().references(() => users.id),
-    guestToken: varchar("guest_token", {length: 255}),
-    createdAt: timestamp({withTimezone: true}).defaultNow().notNull()
+    userId: text().references(() => users.id, {onDelete: "cascade"}).unique(),
+    createdAt: timestamp({withTimezone: true}).defaultNow().notNull(),
+    updatedAt: timestamp({withTimezone: true}).defaultNow().notNull()
 });
 
 export type Cart = typeof carts.$inferSelect;

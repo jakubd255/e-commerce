@@ -4,9 +4,12 @@ import { ProductListItem } from "@/db/queries/products";
 import { formatPrice, formatPriceFrom } from "@/lib/shop/products/format";
 import { CounterButton } from "../ui/counter-button";
 import { Button } from "../ui/button";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import SelectInput from "../kit/form/select-input";
 import { Label } from "../ui/label";
+import { handleActionResult } from "@/lib/utils/action-result";
+import addToCartAction from "@/actions/cart/add-to-cart";
+import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
 
 interface Props {
     product: ProductListItem;
@@ -34,6 +37,16 @@ export default function VariantPurchase({product}: Props) {
     }
 
     const available = !!variant && variant.stock > 0;
+
+    const [pending, startTransition] = useTransition();
+
+    const handleAddTobasket = async () => {
+        if(!variant) return;
+        startTransition(async () => {
+            const result = await addToCartAction(product.id, variant.id, quantity);
+            handleActionResult(result);
+        });
+    }
     
     return(
         <div className="flex flex-col gap-3 bg-transparent w-min">
@@ -66,12 +79,16 @@ export default function VariantPurchase({product}: Props) {
             )}
             <div className="flex gap-3">
                 <CounterButton
-                    max={variant?.stock ?? 1}
+                    max={Math.min(variant?.stock || 0, MAX_ITEM_QUANTITY)}
                     value={quantity}
                     onChange={setQuantity}
                     disabled={!available}
                 />
-                <Button variant="outline" disabled={!available}>
+                <Button 
+                    variant="outline" 
+                    disabled={!available || !variant || pending} 
+                    onClick={handleAddTobasket}
+                >
                     Add to basket
                 </Button>
             </div>

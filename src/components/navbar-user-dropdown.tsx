@@ -11,7 +11,7 @@ interface Props {
     user: User;
 }
 
-export default function NavbarUserMenu({user}: Props) {
+export default function NavbarUserDropdown({user}: Props) {
     return(
         <ActionsMenu
             trigger={<UserAvatar user={user} hideBorder/>}

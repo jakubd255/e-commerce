@@ -1,8 +1,8 @@
 import { ProductListItem } from "@/db/queries/products";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { formatPriceFrom } from "@/lib/shop/products/format";
 import Link from "next/link";
+import ProductCardButton from "./product-card-button";
 
 interface Props {
     product: ProductListItem;
@@ -10,9 +10,11 @@ interface Props {
 
 export default function ProductCard({product}: Props) {
     const href = `/product/${product.slug}`;
+    const [first] = product.variants;
+    const single = product.variants.length === 1 ? {id: first.id, stock: first.stock} : undefined;
 
     return(
-        <Card className="mx-auto w-full max-w-90 pt-0 overflow-hidden">
+        <Card className="mx-auto w-full max-w-80 pt-0 overflow-hidden">
             <Link href={href}>
                 {product.images.length && (
                     <img
@@ -37,9 +39,11 @@ export default function ProductCard({product}: Props) {
                 </CardDescription>
             </CardHeader>
             <CardFooter>
-                <Button variant="outline" className="w-full">
-                    Add to basket
-                </Button>
+                <ProductCardButton 
+                    productId={product.id} 
+                    href={href} 
+                    variant={single}
+                />
             </CardFooter>
         </Card>
     );

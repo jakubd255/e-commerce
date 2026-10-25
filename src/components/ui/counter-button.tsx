@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils/cn";
 
 export interface CounterButtonProps {
   value: number;
-  onChange: (value: number) => void;
+  onChange?: (value: number) => void;
   min?: number;
   max?: number;
   disabled?: boolean;
@@ -48,7 +48,7 @@ export function CounterButton({
       <button
         type="button"
         aria-label="Decrease quantity"
-        onClick={() => onChange(value-1)}
+        onClick={() => onChange?.(value-1)}
         disabled={!canDecrement}
         className={cn(stepClass, "rounded-l-md")}
       >
@@ -58,22 +58,12 @@ export function CounterButton({
         aria-live="polite"
         className="flex h-full w-10 items-center justify-center overflow-hidden border-x text-sm font-medium dark:border-input"
       >
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={value}
-            initial={{y: direction * 20, opacity: 0}}
-            animate={{y: 0, opacity: 1}}
-            exit={{y: direction * -20, opacity: 0}}
-            transition={{duration: 0.15, ease: "easeOut"}}
-          >
-            {value}
-          </motion.span>
-        </AnimatePresence>
+        {value}
       </div>
       <button
         type="button"
         aria-label="Increase quantity"
-        onClick={() => onChange(value + 1)}
+        onClick={() => onChange?.(value + 1)}
         disabled={!canIncrement}
         className={cn(stepClass, "rounded-r-md")}
       >
