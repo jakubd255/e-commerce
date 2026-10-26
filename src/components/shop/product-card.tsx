@@ -14,7 +14,7 @@ export default function ProductCard({product}: Props) {
     const single = product.variants.length === 1 ? {id: first.id, stock: first.stock} : undefined;
 
     return(
-        <Card className="mx-auto w-full max-w-80 pt-0 overflow-hidden">
+        <Card className="w-full max-w-80 pt-0 overflow-hidden">
             <Link href={href}>
                 {product.images.length && (
                     <img

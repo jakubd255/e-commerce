@@ -29,7 +29,8 @@ export const columns: ColumnDef<ProductListItem>[] = [
         cell: ({row}) => row.original.category.path
     },
     {
-        header: "Price",
+        id: "price",
+        header: () => (<DataTableColumnHeader accessorKey="price" label="Price"/>),
         cell: ({row}) => formatPriceFrom(row.original.priceMin, row.original.priceMax)
     },
     {

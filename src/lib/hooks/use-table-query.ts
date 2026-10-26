@@ -98,7 +98,7 @@ export default function useTableQuery() {
         },
         pagination: {
             page: searchParams.get("page"),
-            set: (page: number) => update({page}),
+            set: (page: number) => update({page})
         }
     }
 }
