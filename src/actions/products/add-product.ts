@@ -1,8 +1,8 @@
 "use server";
 
-import { createProduct } from "@/db/queries/products";
-import { constraintOf, isForeignKeyViolation, isUniqueViolation, withDbErrors } from "@/db/utils/errors";
-import { productDbErrors } from "@/db/utils/product-errors";
+import { createProductAggregate } from "@/db/queries/products";
+import { withDbErrors } from "@/db/utils/errors";
+import { productDbErrors } from "@/db/utils/errors/products";
 import { definePolicy, FILE_POLICIES } from "@/lib/upload/policy";
 import { syncFiles } from "@/lib/upload/sync-files";
 import { actionFailure } from "@/lib/utils/action-result";
@@ -26,8 +26,8 @@ export default async function addProductAction(_: unknown, data: FormData) {
     });
     if(!filesResult.ok) return actionFailure().errors({images: [filesResult.message]}).build();
 
-    const saved = await withDbErrors(() => createProduct(validationResult.data, filesResult.files), productDbErrors);
-    if(!saved.ok) return actionFailure().errors(saved.error).build();
+    const result = await withDbErrors(() => createProductAggregate(validationResult.data, filesResult.files), productDbErrors);
+    if(!result.ok) return actionFailure().errors(result.error).build();
 
     revalidatePath("/admin/products");
     revalidatePath("/products");

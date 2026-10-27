@@ -1,8 +1,8 @@
 "use server";
 
-import { createProduct, getProductById, updateProduct } from "@/db/queries/products";
-import { constraintOf, isForeignKeyViolation, isUniqueViolation, withDbErrors } from "@/db/utils/errors";
-import { productDbErrors } from "@/db/utils/product-errors";
+import { getProductById, updateProductAggregate } from "@/db/queries/products";
+import { withDbErrors } from "@/db/utils/errors";
+import { productDbErrors } from "@/db/utils/errors/products";
 import { definePolicy, FILE_POLICIES } from "@/lib/upload/policy";
 import { syncFiles } from "@/lib/upload/sync-files";
 import { actionFailure } from "@/lib/utils/action-result";
@@ -22,7 +22,7 @@ export default async function updateProductAction(_: unknown, data: FormData) {
 
     const product = await getProductById(id);
     if(!product) {
-        return  actionFailure().build();
+        return actionFailure().build();
     }
 
     const filesResult = await syncFiles({
@@ -33,11 +33,11 @@ export default async function updateProductAction(_: unknown, data: FormData) {
     });
     if(!filesResult.ok) return actionFailure().errors({images: [filesResult.message]}).build();
 
-    const saved = await withDbErrors(() => updateProduct(id, validationResult.data, filesResult.files), productDbErrors);
+    const saved = await withDbErrors(() => updateProductAggregate(id, validationResult.data, filesResult.files), productDbErrors);
     if(!saved.ok) return actionFailure().errors(saved.error).build();
 
     revalidatePath("/admin/products");
-    revalidatePath("/products");
+    revalidatePath("/");
     
     redirect("/admin/products");
 }

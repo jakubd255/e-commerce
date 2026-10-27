@@ -1,16 +1,23 @@
 import { relations } from "drizzle-orm";
-import { AnyPgColumn, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { foreignKey, index, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { products } from "./products";
+import { CONSTRAINTS } from "../utils/errors/constraints";
 
 export const categories = pgTable("categories", {
     id: text().primaryKey().notNull(),
     name: text().notNull(),
-    path: text().notNull().unique(),
-    parentId: text().references((): AnyPgColumn => categories.id, {onDelete: "restrict"}),
+    path: text().notNull(),
+    parentId: text(),
     createdAt: timestamp().defaultNow().notNull()
-}, (table) => ({
-    parentIdx: index("categories_parent_id_idx").on(table.parentId)
-}));
+}, t => [
+    unique(CONSTRAINTS.categoriesPath).on(t.path),
+    foreignKey({
+        name: CONSTRAINTS.categoriesParentFk,
+        columns: [t.parentId],
+        foreignColumns: [t.id]
+    }).onDelete("restrict"),
+    index("categories_parent_id_idx").on(t.parentId)
+]);
 
 export type Category = typeof categories.$inferSelect;
 

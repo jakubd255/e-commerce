@@ -40,9 +40,8 @@ export default async function logInAction(_: unknown, data: FormData) {
         await logLogInSuccess(user.id);
         redirect(redirectTo ?? "/");
     }
-    else {
-        const token = await createEmailVerificationToken(user.id);
-        sendVerificationToken(email, token.code);
-        redirect(`/auth/verify-email?userId=${user.id}`);
-    }
+    
+    const token = await createEmailVerificationToken(user.id);
+    sendVerificationToken(email, token.code);
+    redirect(`/auth/verify-email?userId=${user.id}`);
 }

@@ -1,17 +1,25 @@
-import { check, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { check, foreignKey, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { carts } from "./carts";
 import { productVariants } from "./variants";
 import { relations, sql } from "drizzle-orm";
+import { CONSTRAINTS } from "../utils/errors/constraints";
+import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
 
 export const cartItems = pgTable("cart_items", {
     id: text().primaryKey().notNull(),
     cartId: text().references(() => carts.id, {onDelete: "cascade"}).notNull(),
-    variantId: text().references(() => productVariants.id, {onDelete: "restrict"}).notNull(),
+    variantId: text(),
     quantity: integer().notNull(),
     createdAt: timestamp({withTimezone: true}).defaultNow().notNull()
 }, t => [
-    unique("cart_items_cart_variant_uq").on(t.cartId, t.variantId),
-    check("cart_items_quantity_positive", sql`${t.quantity} > 0`)
+    unique(CONSTRAINTS.cartItemsCartVariant).on(t.cartId, t.variantId),
+    check(CONSTRAINTS.cartItemsQuantityPositive, sql`${t.quantity} > 0`),
+    check(CONSTRAINTS.cartItemsQuantityMax, sql`${t.quantity} <= ${sql.raw(String(MAX_ITEM_QUANTITY))}`),
+    foreignKey({
+        name: CONSTRAINTS.cartItemsVariantFk,
+        columns: [t.variantId],
+        foreignColumns: [productVariants.id],
+    }).onDelete("restrict")
 ]);
 
 export type CartItem = typeof cartItems.$inferSelect;

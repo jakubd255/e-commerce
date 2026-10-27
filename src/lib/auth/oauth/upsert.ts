@@ -30,10 +30,7 @@ export async function handleOAuthLoginOrRegister(params: HandleOAuthParams): Pro
 	//If user not logged in - registration
 	const existingUser = await getUserByEmail(email);
 	if(!existingUser) {
-		const user = await createUser(name, email, null, "USER", true);
-		if(profileImage) {
-			await updateUser(user.id, {profileImage});
-		}
+		const user = await createUser({name, email, verified: true, profileImage});
 		await createOAuthAccount(user.id, provider, providerUserId, email);
 		return user.id;
 	}

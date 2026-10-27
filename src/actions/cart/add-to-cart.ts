@@ -1,16 +1,19 @@
 "use server";
 
-import { addCartItem, getOrCreateGuestCart, getOrCreateUserCart } from "@/db/queries/carts";
+import { addCartItemAggregate } from "@/db/queries/cart-items";
+import { withDbErrors } from "@/db/utils/errors";
+import { cartItemDbErrors } from "@/db/utils/errors/cart-items";
 import { validateRequest } from "@/lib/auth/session";
-import { actionSuccess } from "@/lib/utils/action-result";
+import { getOrCreateCurrentCart } from "@/lib/shop/cart/current";
+import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { revalidatePath } from "next/cache";
 
 export default async function addToCartAction(productId: string, variantId: string, quantity: number) {
     const {user} = await validateRequest();
-
-    const cartId = user ? await getOrCreateUserCart(user.id) : await getOrCreateGuestCart();
+    const cart = await getOrCreateCurrentCart(user?.id);
     
-    await addCartItem(cartId, variantId, quantity);
+    const result = await withDbErrors(() => addCartItemAggregate(cart.id, variantId, quantity), cartItemDbErrors);
+    if(!result.ok) return actionFailure().message(result.error).build();
     
     revalidatePath("/", "layout");
 

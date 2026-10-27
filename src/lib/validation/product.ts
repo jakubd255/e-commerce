@@ -64,4 +64,3 @@ export const updateProductSchema = productBaseSchema
     .superRefine(refineProduct);
 
 export type ProductData = z.infer<typeof addProductSchema>;
-export type UpdateProductData = z.infer<typeof updateProductSchema>;

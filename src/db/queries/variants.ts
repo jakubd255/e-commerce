@@ -1,59 +1,72 @@
-import type { Tx } from "@/db"; 
-import { priceHistory, productVariants } from "../schema";
-import { generateIdFromEntropySize } from "lucia";
-import { ProductData } from "@/lib/validation/product";
+import { productVariants } from "../schema";
 import { eq, inArray } from "drizzle-orm";
-import { planVariantSync } from "@/lib/shop/products/sync-plan";
+import { Executor, first, newId, Tx } from "../utils/helpers";
+import db from "@/db";
+import { VariantCreate, VariantUpdate } from "../schema/variants";
+import { ProductData } from "@/lib/validation/product";
 import { assignSkus } from "@/lib/shop/products/sku";
+import { createPriceHistoryEntries } from "./price-history";
+import { planVariantSync } from "@/lib/shop/products/sync-plan";
 
-export const recordPrices = async (tx: Tx, rows: {variantId: string; price: number}[]) => {
-    if(rows.length) await tx
-        .insert(priceHistory)
-        .values(rows.map(r => ({id: generateIdFromEntropySize(10), ...r})));
+export const createVariants = async (rows: VariantCreate[], exec: Executor = db) => {
+    if(!rows.length) return [];
+    return await exec
+        .insert(productVariants)
+        .values(rows.map(r => ({id: newId(), ...r})))
+        .returning();
 }
 
 type VariantInput = ProductData["variants"][number];
 
-export const insertVariants = async (tx: Tx, productId: string, slug: string, items: VariantInput[], takenSkus: string[] = []) => {
+export const createProductVariants = async (tx: Tx, productId: string, slug: string, items: VariantInput[], takenSkus: string[] = []) => {
     if(!items.length) return;
 
-    const rows = assignSkus(slug, items, takenSkus).map((v, i) => ({
-        ...v,
-        id: generateIdFromEntropySize(10),
-        productId
-    }));
+    const rows = assignSkus(slug, items, takenSkus).map(v => ({...v, productId}));
+    const created = await createVariants(rows, tx);
 
-    await tx.insert(productVariants).values(rows);
-    await recordPrices(tx, rows.map(r => ({variantId: r.id, price: r.price})));
+    await createPriceHistoryEntries(created.map(v => ({variantId: v.id, price: v.price})), tx);
 }
 
-export const syncVariants = async (tx: Tx, productId: string, slug: string, incoming: ProductData["variants"]) => {
-    const existing = await tx
+export const getVariantsByProductId = async (productId: string, exec: Executor = db) => {
+    return await exec
         .select({
             id: productVariants.id,
             options: productVariants.options,
             price: productVariants.price,
-            sku: productVariants.sku,
+            sku: productVariants.sku
         })
         .from(productVariants)
         .where(eq(productVariants.productId, productId));
+}
 
+export const updateVariant = async (id: string, data: VariantUpdate, exec: Executor = db) => {
+    return first(await exec
+        .update(productVariants)
+        .set(data)
+        .where(eq(productVariants.id, id))
+        .returning());
+}
+
+export const updateProductVariants = async (tx: Tx, productId: string, slug: string, incoming: VariantInput[]) => {
+    const existing = await getVariantsByProductId(productId, tx);
     const plan = planVariantSync(existing, incoming);
 
-    if(plan.remove.length) {
-        await tx.delete(productVariants).where(inArray(productVariants.id, plan.remove));
-    }
+    await deleteVariantsByIds(plan.remove, tx);
 
-    const changedPrices: {
-        variantId: string; 
-        price: number;
-    }[] = [];
-
+    const priceChanges: {variantId: string; price: number}[] = [];
     for(const {id, priceChanged, ...values} of plan.update) {
-        await tx.update(productVariants).set(values).where(eq(productVariants.id, id));
-        if(priceChanged) changedPrices.push({variantId: id, price: values.price});
+        await updateVariant(id, values, tx);
+        if(priceChanged) priceChanges.push({variantId: id, price: values.price});
     }
+    await createPriceHistoryEntries(priceChanges, tx);
+    await createProductVariants(tx, productId, slug, plan.create, plan.keptSkus);
+}
 
-    await recordPrices(tx, changedPrices);
-    await insertVariants(tx, productId, slug, plan.create, plan.keptSkus);
+export const deleteVariantsByIds = async (ids: string[], exec: Executor = db) => {
+    if(!ids.length) return 0;
+    const res = await exec
+        .delete(productVariants)
+        .where(inArray(productVariants.id, ids))
+        .returning({id: productVariants.id});
+    return res.length;
 }

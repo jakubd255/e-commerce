@@ -3,10 +3,13 @@ import { countUsersByRole, createUser } from "./queries/users";
 export const initAdmin = async () => {
     const count = await countUsersByRole("ADMIN");
     if(!count) {
-        const email = process.env.ADMIN_EMAIL!;
-        const password = process.env.ADMIN_PASSWORD!;
-
-        await createUser("Admin", email, password, "ADMIN", true);
+        await createUser({
+            name: "Admin",
+            email: process.env.ADMIN_EMAIL!,
+            rawPassword: process.env.ADMIN_PASSWORD!, 
+            role: "ADMIN", 
+            verified: true
+        });
         console.log("Admin has been created");
     }
 }

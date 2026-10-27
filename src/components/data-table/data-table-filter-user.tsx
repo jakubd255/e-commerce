@@ -7,11 +7,11 @@ import useTableQuery from "@/lib/hooks/use-table-query";
 import { User } from "@/db/schema/users";
 
 interface Props {
-    user?: User;
+    user?: User | null;
 }
 
 export default function DataTableFilterUser({user}: Props) {
-    const { filter } = useTableQuery();
+    const {filter} = useTableQuery();
 
     const handleClear = () => {
         filter.clear("userId");

@@ -17,7 +17,7 @@ const STATUS_OPTIONS: SelectOption[] = [
 
 export default function SecuritySection({user}: Props) {
     const handleToggleBlocked = async () => {
-        const result = await blockUserAction(user.id);
+        const result = await blockUserAction(user.id, !user.blocked);
         handleActionResult(result);
     }
 

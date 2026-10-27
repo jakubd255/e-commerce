@@ -1,89 +1,96 @@
 import { hashPassword } from "@/lib/auth/password";
-import { generateIdFromEntropySize } from "lucia";
 import db from "..";
 import { users } from "../schema";
-import { and, count, eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import { buildUserSearchWhere, getUserOrderBy } from "../filters/users";
 import { parseUserParams } from "@/app/(admin)/admin/users/params";
 import { countTableRows } from "../filters/generic";
 import { Role } from "@/lib/auth/permissions";
-import { UserUpdate } from "../schema/users";
+import { UserCreate, UserUpdate } from "../schema/users";
+import { Executor, first, newId, pageOf } from "../utils/helpers";
+import { deleteVerificationTokensByUserId } from "./tokens";
+import { DbConstraintError } from "../utils/errors";
+import { CONSTRAINTS } from "../utils/errors/constraints";
 
-export const createUser = async (name: string, email: string, rawPassword?: string | null, role: Role = "USER", verified = false) => {
-    const id = generateIdFromEntropySize(10);
-    const password = rawPassword ? hashPassword(rawPassword) : null;
+export const createUser = async (data: UserCreate, exec: Executor = db) => {
+    const id = newId();
+    const password = data.rawPassword ? hashPassword(data.rawPassword) : null;
 
-    const [res] = await db
+    const user = first(await exec
         .insert(users)
-        .values({id, name, email, verified, password, role})
-        .returning();
-    return res;
+        .values({id, password, ...data})
+        .onConflictDoUpdate({
+            target: users.email,
+            set: {
+                name: data.name, 
+                password, 
+                pendingEmail: null
+            },
+            setWhere: eq(users.verified, false)
+        })
+        .returning());
+    if(!user) throw new DbConstraintError("unique", CONSTRAINTS.usersEmail);
+    
+    return user;
+}
+export const createUserAggregate = async (name: string, email: string, rawPassword: string) => {
+    return await db.transaction(async tx => {
+        const user = await createUser({name, email, rawPassword}, tx)
+        await deleteVerificationTokensByUserId(user.id, tx);
+        return user;
+    });
 }
 
-export const countUsersByRole = async (role: Role) => {
-    const [res] = await db
+export const countUsersByRole = async (role: Role, exec: Executor = db) => {
+    const [res] = await exec
         .select({count: count()})
         .from(users)
         .where(eq(users.role, role));
     return res.count;
 }
 
-export const getUserById = async (id: string) => {
-    return await db.query.users.findFirst({
+export const getUserById = async (id: string, exec: Executor = db) => {
+    return await exec.query.users.findFirst({
         where: eq(users.id, id)
-    });
+    }) ?? null;
 }
 
-export const getUserByEmail = async (email: string) => {
-    return await db.query.users.findFirst({
+export const getUserByEmail = async (email: string, exec: Executor = db) => {
+    return await exec.query.users.findFirst({
         where: eq(users.email, email)
-    });
+    }) ?? null;
 }
 
-export const getIsUserEmailTaken = async (email: string) => {
-    const res = await db.query.users.findFirst({
-        where: and(
-            eq(users.email, email),
-            eq(users.verified, true)
-        )
-    });
-    return !!res;
-}
-
-export const updateUser = async (id: string, data: UserUpdate) => {
-    await db
+export const updateUser = async (id: string, data: UserUpdate, exec: Executor = db) => {
+    return first(await exec
         .update(users)
         .set(data)
-        .where(eq(users.id, id));
+        .where(eq(users.id, id))
+        .returning());
 }
 
-export const updateUserPassword = async (id: string, rawPassword: string) => {
+export const updateUserPassword = async (id: string, rawPassword: string, exec: Executor = db) => {
     const password = hashPassword(rawPassword);
-    const res = await db
-        .update(users)
-        .set({password})
-        .where(eq(users.id, id))
-        .returning({id: users.id});
-    return res.length > 0;
+    return updateUser(id, {password}, exec);
 };
 
-export const deleteUserById = async (id: string) => {
-    const res = await db
+export const deleteUserById = async (id: string, exec: Executor = db) => {
+    return first(await exec
         .delete(users)
         .where(eq(users.id, id))
-        .returning();
-    return !!res.length;
+        .returning());
 }
 
-export const getUsersAdmin = async (parsedParams: ReturnType<typeof parseUserParams>) => {
-    return await db.query.users.findMany({
-        where: buildUserSearchWhere(parsedParams),
-        limit: parsedParams.pageSize,
-        offset: (parsedParams.page - 1) * parsedParams.pageSize,
-        orderBy: getUserOrderBy(parsedParams.sortField, parsedParams.sortOrder),
-    });
-}
+export const getUsersAdmin = async (params: ReturnType<typeof parseUserParams>) => {
+    const where = buildUserSearchWhere(params);
 
-export const countUsersAdmin = async (filters: any) => {
-    return countTableRows(db, users, buildUserSearchWhere(filters));
+    const [rows, total] = await Promise.all([
+        db.query.users.findMany({
+            where,
+            ...pageOf(params),
+            orderBy: getUserOrderBy(params.sortField, params.sortOrder),
+        }),
+        countTableRows(db, users, where)
+    ]);
+    return {rows, total};
 }

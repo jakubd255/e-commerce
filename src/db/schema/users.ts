@@ -1,4 +1,4 @@
-import { ROLES } from "@/lib/auth/permissions";
+import { Role, ROLES } from "@/lib/auth/permissions";
 import { pgTable, text, timestamp, boolean } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm/relations";
 import { sessions } from "./sessions";
@@ -21,7 +21,18 @@ export const users = pgTable("users", {
 });
 
 export type User = typeof users.$inferSelect;
-export type UserUpdate = Partial<Omit<User, "id" | "createdAt" | "password">>;
+export type UserCreate = Omit<typeof users.$inferInsert, "id"> & {rawPassword?: string | null};
+export type UserUpdate = Partial<Omit<UserCreate, "id" | "createdAt">>;
+//export type UserUpdate = Partial<Omit<User, "id" | "createdAt" | "password">>;
+
+/*export interface UserCreate {
+    name: string;
+    email: string;
+    rawPassword?: string;
+    role?: Role;
+    verified?: true;
+    profileImage?: string | null;
+}*/
 
 export interface UserProfile {
     id: string;

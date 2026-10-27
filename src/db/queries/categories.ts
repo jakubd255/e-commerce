@@ -3,49 +3,58 @@ import db from ".."
 import { categories } from "../schema/categories"
 import { parseCategoryParams } from "@/app/(admin)/admin/categories/params";
 import { buildCategorySearchWhere, getCategoryOrderBy } from "../filters/categories";
-import { generateIdFromEntropySize } from "lucia";
+import { Executor, first, newId, one } from "../utils/helpers";
+import { buildCategoryPath, normalizeParentId } from "@/lib/shop/categories/path";
+import { DbConstraintError } from "../utils/errors";
+import { CONSTRAINTS } from "../utils/errors/constraints";
 
-export const createCategory = async (name: string, slug: string, parentId?: string | null) => {
-    const id = generateIdFromEntropySize(10);
-    
-    const path = await createPath(slug, parentId);
-    if(!path) return null;
+export const createCategory = async (name: string, path: string, parentId?: string | null, exec: Executor = db) => {
+    const id = newId();
 
-    const [res] = await db
+    return one(await exec
         .insert(categories)
         .values({id, name, path, parentId})
-        .returning();
-    return res;
+        .returning());
 }
 
-const createPath = async (slug: string, parentId?: string | null) => {
-    if(!parentId || ["null", "__none__", ""].includes(parentId)) {
-        return slug;
-    }
-  
-    const parent = await getCategoryById(parentId);
-    if(!parent) return null;
-    return `${parent.path}/${slug}`;
+export const createCategoryAggregate = async (name: string, slug: string, parentId?: string | null) => {
+    return await db.transaction(async tx => {
+        let parentPath: string | null = null;
+
+        const normalizedParentId = normalizeParentId(parentId);
+        if(normalizedParentId) {
+            const parent = await getCategoryById(normalizedParentId, tx);
+            if(!parent) throw new DbConstraintError("foreign_key", CONSTRAINTS.categoriesParentFk);
+            parentPath = parent.path;
+        }
+
+        const path = buildCategoryPath(slug, parentPath);
+        console.log({path, parentPath, parentId});
+
+        return createCategory(name, path, normalizedParentId, tx);
+    });
 }
 
-const getCategoryById = async (id: string) => {
-    return await db.query.categories.findFirst({where: eq(categories.id, id)});
+const getCategoryById = async (id: string, exec: Executor = db) => {
+    return await exec.query.categories.findFirst({
+        where: eq(categories.id, id)
+    }) ?? null;
 }
 
-export const getCategories = async () => {
-    return await db.query.categories.findMany();
+export const getCategories = async (exec: Executor = db) => {
+    return await exec.query.categories.findMany();
 }
 
-export const deleteCategoryById = async (id: string) => {
-    return await db
+export const deleteCategoryById = async (id: string, exec: Executor = db) => {
+    return first(await exec
         .delete(categories)
         .where(eq(categories.id, id))
-        .returning();
+        .returning());
 }
 
-export const getCategoriesAdmin = async (parsedParams: ReturnType<typeof parseCategoryParams>) => {
+export const getCategoriesAdmin = async (params: ReturnType<typeof parseCategoryParams>) => {
     return await db.query.categories.findMany({
-        where: buildCategorySearchWhere(parsedParams),
-        orderBy: getCategoryOrderBy(parsedParams.sortField, parsedParams.sortOrder),
+        where: buildCategorySearchWhere(params),
+        orderBy: getCategoryOrderBy(params.sortField, params.sortOrder),
     });
 }

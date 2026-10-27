@@ -1,6 +1,8 @@
 "use server";
 
-import { createCategory } from "@/db/queries/categories";
+import { createCategoryAggregate } from "@/db/queries/categories";
+import { withDbErrors } from "@/db/utils/errors";
+import { categoryDbErrors } from "@/db/utils/errors/categories";
 import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
 import { addCategorySchema } from "@/lib/validation/category";
@@ -15,9 +17,10 @@ export default async function addCategoryAction(_: unknown, data: FormData) {
 
     const {name, slug, parentId} = validationResult.data;
 
-    const parentIdFixed = !parentId || ["null", "__none__", ""].includes(parentId) ? null : parentId;
-
-    await createCategory(name, slug, parentIdFixed);
+    const result = await withDbErrors(() => createCategoryAggregate(name, slug, parentId), categoryDbErrors);
+    if(!result.ok) {
+        return actionFailure().errors(result.error).build();
+    }
 
     revalidatePath("/admin/categories");
 

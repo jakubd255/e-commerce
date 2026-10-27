@@ -3,114 +3,105 @@ import db from "..";
 import { products, productVariants } from "../schema";
 import { eq, and, asc } from "drizzle-orm";
 import { buildProductSearchWhere, getProductOrderBy } from "../filters/products";
-import { ProductData } from "@/lib/validation/product";
-import { generateIdFromEntropySize } from "lucia";
 import { summarizeVariants } from "@/lib/shop/products/summary";
 import { countTableRows } from "../filters/generic";
+import { Executor, first, newId, one } from "../utils/helpers";
+import { ProductVariant } from "../schema/variants";
+import { ProductCreate, ProductUpdate } from "../schema/products";
+import { ProductData } from "@/lib/validation/product";
 import { StoredFile } from "@/lib/upload/manifest";
-import { insertVariants, syncVariants } from "./variants";
+import { createProductVariants, updateProductVariants } from "./variants";
 
-export const createProduct = async (input: ProductData, images: StoredFile[]) => {
-    const id = generateIdFromEntropySize(10);
-    const {variants, ...product} = input;
+export const createProduct = async (data: ProductCreate, exec: Executor = db) => {
+    const id = newId();
+    
+    return one(await exec
+        .insert(products)
+        .values({id, ...data})
+        .returning());
+}
 
-    await db.transaction(async tx => {
-        const [created] = await tx
-            .insert(products)
-            .values({id, images, ...product})
-            .returning({id: products.id});
+export const createProductAggregate = async (input: ProductData, images: StoredFile[]) => {
+    const {variants, ...data} = input;
 
-        await insertVariants(tx, created.id, input.slug, variants);
-
-        return created.id;
+    return await db.transaction(async tx => {
+        const product = await createProduct({...data, images}, tx);
+        await createProductVariants(tx, product.id, product.slug, variants);
+        return product;
     });
 }
+
+const withSummary = <T extends {variants: ProductVariant[]}>(product: T) => ({
+    ...product,
+    ...summarizeVariants(product.variants)
+})
 
 const productWith = {
     variants: {orderBy: [asc(productVariants.position), asc(productVariants.id)]},
     category: true as const
-};
+}
 
-export const getProductById = async (id: string) => {
-    const product = await db.query.products.findFirst({
+export const getProductById = async (id: string, exec: Executor = db) => {
+    const product = await exec.query.products.findFirst({
         with: productWith,
         where: eq(products.id, id)
     });
     if(!product) return null;
-
-    return {
-        ...product,
-        ...summarizeVariants(product?.variants ?? [])
-    };
+    return withSummary(product);
 }
 
-export const getProductBySlug = async (slug: string) => {
-    const product = await db.query.products.findFirst({
+export const getProductBySlug = async (slug: string, exec: Executor = db) => {
+    const product = await exec.query.products.findFirst({
         with: productWith,
         where: eq(products.slug, slug)
     });
     if(!product) return null;
-    
-    return {
-        ...product,
-        ...summarizeVariants(product?.variants ?? [])
-    };
+    return withSummary(product);
 }
 
-export const updateProduct = async (id: string, input: ProductData, images: StoredFile[]) => {
-    const {variants, ...product} = input;
+export const updateProduct = async (id: string, data: ProductUpdate, exec: Executor = db) => {
+    return first(await exec
+        .update(products)
+        .set({...data})
+        .where(eq(products.id, id))
+        .returning());
+}
 
-    await db.transaction(async tx => {
-        const [updated] = await tx
-            .update(products)
-            .set({images, ...product})
-            .where(eq(products.id, id))
-            .returning({id: products.id});
-        if(!updated) return null;
+export const updateProductAggregate = async (id: string, input: ProductData, images: StoredFile[]) => {
+    const {variants, ...data} = input;
 
-        await syncVariants(tx, id, product.slug, variants);
+    return await db.transaction(async tx => {
+        const product = await updateProduct(id, {...data, images}, tx);
+        if(!product) return null;
 
-        return updated.id;
+        await updateProductVariants(tx, product.id, product.slug, variants);
+        return product;
     });
 }
 
-export const updateProductActive = async (id: string, active: boolean) => {
-    const [updated] = await db
-        .update(products)
-        .set({active})
-        .where(eq(products.id, id))
-        .returning();
-    return updated;
+export const updateProductActive = async (id: string, active: boolean, exec: Executor = db) => {
+    return updateProduct(id, {active}, exec);
 }
 
-export const deleteProductById = async (id: string) => {
-    return await db
+export const deleteProductById = async (id: string, exec: Executor = db) => {
+    return first(await exec
         .delete(products)
         .where(eq(products.id, id))
-        .returning();
+        .returning());
 }
 
-type Scope = "public" | "all";
+export const getProducts = async (params: ReturnType<typeof parseProductParams>, scope: "public" | "all" = "public") => {
+    const where = and(buildProductSearchWhere(params), scope === "public" ? eq(products.active, true) : undefined);
 
-const buildWhere = (params: ReturnType<typeof parseProductParams>, visibility: Scope) => {
-    return and(buildProductSearchWhere(params), visibility === "public" ? eq(products.active, true) : undefined);
-}
-
-export const getProducts = async (parsedParams: ReturnType<typeof parseProductParams>, scope: Scope = "public") => {
     const rows = await db.query.products.findMany({
         with: productWith,
-        where: buildWhere(parsedParams, scope),
-        orderBy: getProductOrderBy(parsedParams.sortField, parsedParams.sortOrder),
+        where: where,
+        orderBy: getProductOrderBy(params.sortField, params.sortOrder),
     });
+
+    const total = await countTableRows(db, products, where);
     
-    return rows.map((product) => ({
-        ...product,
-        ...summarizeVariants(product.variants)
-    }));
+    return {rows: rows.map(withSummary), total};
 }
 
-export const countProducts = (params: ReturnType<typeof parseProductParams>, visibility: Scope = "public") => {
-    return countTableRows(db, products, buildWhere(params, visibility));
-}
-
-export type ProductListItem = Awaited<ReturnType<typeof getProducts>>[number];
+export type ProductListItem = Awaited<ReturnType<typeof getProducts>>["rows"][number];

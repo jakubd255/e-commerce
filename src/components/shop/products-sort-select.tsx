@@ -57,7 +57,7 @@ export default function ProductSortSelect() {
     return(
         <Select value={current} onValueChange={handleChange}>
             <SelectTrigger className="w-full max-w-48">
-                <SelectValue />
+                <SelectValue/>
             </SelectTrigger>
             <SelectContent position="popper">
                 {OPTIONS.map(o => (
