@@ -1,7 +1,7 @@
 "use client";
 
 import useTableQuery from "@/lib/hooks/use-table-query";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import SelectInput from "../kit/form/select-input";
 
 const OPTIONS = [
     {
@@ -55,17 +55,11 @@ export default function ProductSortSelect() {
     }
 
     return(
-        <Select value={current} onValueChange={handleChange}>
-            <SelectTrigger className="w-full max-w-48">
-                <SelectValue/>
-            </SelectTrigger>
-            <SelectContent position="popper">
-                {OPTIONS.map(o => (
-                    <SelectItem key={o.value} value={o.value}>
-                        {o.label}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
+        <SelectInput
+            className="w-full max-w-48"
+            value={current}
+            options={[...OPTIONS]}
+            onValueChange={handleChange}
+        />
     );
 }

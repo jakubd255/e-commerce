@@ -5,7 +5,7 @@ import { eq, and, asc } from "drizzle-orm";
 import { buildProductSearchWhere, getProductOrderBy } from "../filters/products";
 import { summarizeVariants } from "@/lib/shop/products/summary";
 import { countTableRows } from "../filters/generic";
-import { Executor, first, newId, one } from "../utils/helpers";
+import { Executor, first, newId, one, pageOf } from "../utils/helpers";
 import { ProductVariant } from "../schema/variants";
 import { ProductCreate, ProductUpdate } from "../schema/products";
 import { ProductData } from "@/lib/validation/product";
@@ -96,6 +96,7 @@ export const getProducts = async (params: ReturnType<typeof parseProductParams>,
     const rows = await db.query.products.findMany({
         with: productWith,
         where: where,
+        ...pageOf(params),
         orderBy: getProductOrderBy(params.sortField, params.sortOrder),
     });
 

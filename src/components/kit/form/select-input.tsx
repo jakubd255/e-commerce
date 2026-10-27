@@ -7,7 +7,7 @@ export const noneToNull = (v: unknown) => (v === NONE || v === "" ? null : v);
 
 export interface SelectOption {
     value: string;
-    label: React.ReactNode;
+    label: React.ReactNode | string;
     disabled?: boolean;
 }
 
@@ -53,7 +53,7 @@ export default function SelectInput(props: SelectInputProps) {
             <SelectTrigger id={id ?? name} className={className}>
                 <SelectValue placeholder={placeholder}/>
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent position="popper">
                 {emptyLabel && (
                     <>
                         <SelectItem value={NONE}>
