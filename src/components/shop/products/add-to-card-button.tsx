@@ -3,7 +3,7 @@
 import addToCartAction from "@/actions/cart/add-to-cart";
 import { handleActionResult } from "@/lib/utils/action-result";
 import { useTransition } from "react";
-import { Button } from "../ui/button";
+import { Button } from "../../ui/button";
 
 interface Props {
     productId: string;

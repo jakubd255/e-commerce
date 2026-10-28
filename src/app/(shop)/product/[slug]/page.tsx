@@ -1,9 +1,9 @@
 import { getProductBySlug } from "@/db/queries/products";
 import { notFound } from "next/navigation";
-import ProductImagesGallery from "@/components/shop/product-images-gallery";
-import VariantPurchase from "@/components/shop/variant-purchase";
+import ProductImagesGallery from "@/components/shop/products/product-images-gallery";
+import VariantPurchase from "@/components/shop/products/variant-purchase";
 import { getCategoryBreadcrumbs } from "@/lib/shop/categories/tree";
-import ShopBreadcrumbs from "@/components/shop/shop-breadcrumbs";
+import ShopBreadcrumbs from "@/components/shop/products/shop-breadcrumbs";
 
 interface Props {
     params: Promise<{slug: string}>;

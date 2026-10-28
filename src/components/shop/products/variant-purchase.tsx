@@ -2,11 +2,11 @@
 
 import { ProductListItem } from "@/db/queries/products";
 import { formatPrice, formatPriceFrom } from "@/lib/shop/products/format";
-import { CounterButton } from "../ui/counter-button";
-import { Button } from "../ui/button";
+import { CounterButton } from "../../ui/counter-button";
+import { Button } from "../../ui/button";
 import { useState, useTransition } from "react";
-import SelectInput from "../kit/form/select-input";
-import { Label } from "../ui/label";
+import SelectInput from "../../kit/form/select-input";
+import { Label } from "../../ui/label";
 import { handleActionResult } from "@/lib/utils/action-result";
 import addToCartAction from "@/actions/cart/add-to-cart";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";

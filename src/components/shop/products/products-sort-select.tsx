@@ -1,7 +1,7 @@
 "use client";
 
 import useTableQuery from "@/lib/hooks/use-table-query";
-import SelectInput from "../kit/form/select-input";
+import SelectInput from "../../kit/form/select-input";
 
 const OPTIONS = [
     {

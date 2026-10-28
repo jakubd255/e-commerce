@@ -1,5 +1,5 @@
 import { getProducts } from "@/db/queries/products";
-import { ShopListingLayout } from "@/components/shop/shop-listing-layout";
+import { ShopListingLayout } from "@/components/shop/products/shop-listing-layout";
 import { parseProductParams, ProductSearchParams } from "./params";
 
 interface Props {

@@ -2,7 +2,7 @@ import { ProductListItem } from "@/db/queries/products";
 import ProductSortSelect from "./products-sort-select";
 import ProductsGrid from "./products-grid";
 import ProductsCount from "./products-count";
-import { PaginationWithLinks } from "../ui/pagination-with-links";
+import { PaginationWithLinks } from "../../ui/pagination-with-links";
 
 interface Props {
     header: React.ReactNode;
