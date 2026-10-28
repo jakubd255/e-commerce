@@ -6,7 +6,7 @@ import { categoryDbErrors } from "@/db/utils/errors/categories";
 import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
 import { addCategorySchema } from "@/lib/validation/category";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export default async function addCategoryAction(_: unknown, data: FormData) {
     const validationResult = parseFormData(addCategorySchema, data);
@@ -23,6 +23,7 @@ export default async function addCategoryAction(_: unknown, data: FormData) {
     }
 
     revalidatePath("/admin/categories");
+    revalidateTag("categories", "max");
 
     return actionSuccess().build();
 }

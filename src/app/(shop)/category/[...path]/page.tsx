@@ -1,7 +1,7 @@
 import ShopBreadcrumbs from "@/components/shop/shop-breadcrumbs";
 import { ShopListingLayout } from "@/components/shop/shop-listing-layout";
 import { getProducts } from "@/db/queries/products";
-import { buildBreadcrumbs, getCategoriesTree } from "@/lib/shop/categories/tree";
+import { buildBreadcrumbs, getCategoriesTree, getCategoryBreadcrumbs } from "@/lib/shop/categories/tree";
 import { parseProductParams, ProductSearchParams } from "../../params";
 
 interface Props {
@@ -18,9 +18,7 @@ export default async function ShopCategoryPage(props: Props) {
     const {page, pageSize} = parsed;
     const {rows, total} = await getProducts({...parsed, categoryPath});
     
-    const categories = await getCategoriesTree();
-    const crumbs = buildBreadcrumbs(categories, categoryPath);
-
+    const crumbs = await getCategoryBreadcrumbs(categoryPath);
     const header = <ShopBreadcrumbs crumbs={crumbs}/>;
 
     return(

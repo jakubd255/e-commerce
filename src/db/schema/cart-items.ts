@@ -8,7 +8,7 @@ import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
 export const cartItems = pgTable("cart_items", {
     id: text().primaryKey().notNull(),
     cartId: text().references(() => carts.id, {onDelete: "cascade"}).notNull(),
-    variantId: text(),
+    variantId: text().notNull(),
     quantity: integer().notNull(),
     createdAt: timestamp({withTimezone: true}).defaultNow().notNull()
 }, t => [

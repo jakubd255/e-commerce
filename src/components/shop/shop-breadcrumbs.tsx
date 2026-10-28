@@ -6,10 +6,11 @@ import { cn } from "cn";
 
 interface Props {
     crumbs: Crumb[];
-    className?: string
+    className?: string;
+    enableLastHref?: boolean;
 }
 
-export default function ShopBreadcrumbs({crumbs, className = "text-4xl font-bold"}: Props) {
+export default function ShopBreadcrumbs({crumbs, className = "text-4xl font-bold", enableLastHref=false}: Props) {
     return(
         <Breadcrumb>
             <BreadcrumbList className={cn(className, "gap-1!")}>
@@ -17,18 +18,24 @@ export default function ShopBreadcrumbs({crumbs, className = "text-4xl font-bold
                     <Fragment key={crumb.href ?? crumb.label}>
                         {i > 0 && "/"}
                         <BreadcrumbItem>
-                            {crumb.href ? (
+                            {crumb.last && !enableLastHref ? (
+                                <BreadcrumbPage className={className}>
+                                    {crumb.label}
+                                </BreadcrumbPage>
+                            ) : crumb.last ? (
+                                <BreadcrumbLink asChild>
+                                    <Link href={crumb.href}>
+                                    <BreadcrumbPage className={className}>
+                                        {crumb.label}
+                                    </BreadcrumbPage>
+                                    </Link>
+                                </BreadcrumbLink>
+                            ) : (
                                 <BreadcrumbLink asChild>
                                     <Link href={crumb.href}>
                                         {crumb.label}
                                     </Link>
                                 </BreadcrumbLink>
-                            ) : (
-                                <>
-                                    <BreadcrumbPage className={className}>
-                                        {crumb.label}
-                                    </BreadcrumbPage>
-                                </>
                             )}
                         </BreadcrumbItem>
                     </Fragment>

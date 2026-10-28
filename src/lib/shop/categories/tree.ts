@@ -1,5 +1,6 @@
 import { getCategories } from "@/db/queries/categories";
 import { Category } from "@/db/schema/categories";
+import { unstable_cache } from "next/cache";
 
 export type CategoryNode = Category & {
     children: CategoryNode[];
@@ -33,19 +34,26 @@ export const buildCategoryTree = (flatCategories: Category[]): CategoryNode[] =>
     return roots;
 }
 
-export const getCategoriesTree = async () => {
+export const getCategoriesTree = unstable_cache(async () => {
     const categories = await getCategories();
     return buildCategoryTree(categories);
-}
+}, ["categories-tree"], {
+    revalidate: 3600,
+    tags: ["categories"]
+});
 
-export type Crumb = { label: string; href?: string };
+export type Crumb = {
+    label: string; 
+    href: string;
+    last?: boolean | null;
+};
 
 const flatten = (nodes: CategoryNode[]): CategoryNode[] =>
     nodes.flatMap(n => [n, ...flatten(n.children)]);
 
 export const buildBreadcrumbs = (tree: CategoryNode[], categoryPath?: string): Crumb[] => {
     const root: Crumb = {label: "Shop", href: "/"};
-    if (!categoryPath) return [{label: "Shop"}];
+    if (!categoryPath) return [{label: "Shop", href: "/", last: true}];
 
     const byPath = new Map(flatten(tree).map(c => [c.path, c]));
     const segments = categoryPath.split("/");
@@ -59,6 +67,11 @@ export const buildBreadcrumbs = (tree: CategoryNode[], categoryPath?: string): C
     });
 
     const last = crumbs[crumbs.length - 1];
-    crumbs[crumbs.length - 1] = {label: last.label};
+    crumbs[crumbs.length - 1] = {label: last.label, href: last.href, last: true};
     return crumbs;
 }
+
+export const getCategoryBreadcrumbs = async (categoryPath?: string) => {
+  const tree = await getCategoriesTree();
+  return buildBreadcrumbs(tree, categoryPath);
+};

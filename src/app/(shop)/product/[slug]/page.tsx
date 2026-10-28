@@ -2,7 +2,8 @@ import { getProductBySlug } from "@/db/queries/products";
 import { notFound } from "next/navigation";
 import ProductImagesGallery from "@/components/shop/product-images-gallery";
 import VariantPurchase from "@/components/shop/variant-purchase";
-import Link from "next/link";
+import { getCategoryBreadcrumbs } from "@/lib/shop/categories/tree";
+import ShopBreadcrumbs from "@/components/shop/shop-breadcrumbs";
 
 interface Props {
     params: Promise<{slug: string}>;
@@ -11,9 +12,9 @@ interface Props {
 export default async function ProductPage({params}: Props) {
     const {slug} = await params;
     const product = await getProductBySlug(slug);
-    if(!product) {
-        notFound();
-    }
+    if(!product) notFound();
+
+    const crumbs = await getCategoryBreadcrumbs(product.category.path);
 
     return(
         <div className="flex gap-20 items-start">
@@ -26,12 +27,11 @@ export default async function ProductPage({params}: Props) {
                 <h1 className="text-4xl font-bold">
                     {product.name}
                 </h1>
-                <h2 className="text-xl">
-                    Category: {" "}
-                    <Link className="hover:underline" href={`/category/${product.category.path}`}>
-                        {product.category.name}
-                    </Link>
-                </h2>
+                <ShopBreadcrumbs
+                    crumbs={crumbs}
+                    className="text-xl"
+                    enableLastHref
+                />
                 <p className="max-w-150 text-wrap whitespace-pre-line">
                     {product.description}
                 </p>
