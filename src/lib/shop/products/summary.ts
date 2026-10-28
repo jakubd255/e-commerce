@@ -1,3 +1,5 @@
+import { ProductVariant } from "@/db/schema/variants";
+
 type VariantLike = {
     price: number; 
     stock: number;
@@ -10,7 +12,7 @@ export type ProductSummary = {
     stock: number;
 }
 
-export function summarizeVariants(variants: VariantLike[]): ProductSummary {
+export const summarizeVariants = (variants: VariantLike[]): ProductSummary => {
     const active = variants;
     if(active.length === 0) return {variantCount: 0, priceMin: null, priceMax: null, stock: 0};
 
@@ -22,3 +24,8 @@ export function summarizeVariants(variants: VariantLike[]): ProductSummary {
         stock: active.reduce((sum, v) => sum + v.stock, 0)
     }
 }
+
+export const withSummary = <T extends {variants: ProductVariant[]}>(product: T) => ({
+    ...product,
+    ...summarizeVariants(product.variants)
+})

@@ -1,6 +1,5 @@
 "use client";
 
-import { ProductListItem } from "@/db/queries/products";
 import { formatPrice, formatPriceFrom } from "@/lib/shop/products/format";
 import { CounterButton } from "../../ui/counter-button";
 import { Button } from "../../ui/button";
@@ -10,9 +9,10 @@ import { Label } from "../../ui/label";
 import { handleActionResult } from "@/lib/utils/action-result";
 import addToCartAction from "@/actions/cart/add-to-cart";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
+import { ProductExtended } from "@/db/schema/products";
 
 interface Props {
-    product: ProductListItem;
+    product: ProductExtended;
 }
 
 export default function VariantPurchase({product}: Props) {

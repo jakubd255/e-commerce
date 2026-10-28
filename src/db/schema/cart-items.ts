@@ -1,9 +1,10 @@
 import { check, foreignKey, integer, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { carts } from "./carts";
-import { productVariants } from "./variants";
+import { ProductVariant, productVariants } from "./variants";
 import { relations, sql } from "drizzle-orm";
 import { CONSTRAINTS } from "../utils/errors/constraints";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
+import { Product } from "./products";
 
 export const cartItems = pgTable("cart_items", {
     id: text().primaryKey().notNull(),
@@ -23,6 +24,12 @@ export const cartItems = pgTable("cart_items", {
 ]);
 
 export type CartItem = typeof cartItems.$inferSelect;
+
+export type CartItemExtended = CartItem & {
+    variant: ProductVariant & {
+        product: Product;
+    }
+}
 
 export const cartItemsRelations = relations(cartItems, ({one}) => ({
     cart: one(carts, {

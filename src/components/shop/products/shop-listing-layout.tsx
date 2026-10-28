@@ -1,12 +1,12 @@
-import { ProductListItem } from "@/db/queries/products";
 import ProductSortSelect from "./products-sort-select";
 import ProductsGrid from "./products-grid";
 import ProductsCount from "./products-count";
 import { PaginationWithLinks } from "../../ui/pagination-with-links";
+import { ProductExtended } from "@/db/schema/products";
 
 interface Props {
     header: React.ReactNode;
-    products: ProductListItem[];
+    products: ProductExtended[];
     page: number;
     pageSize: number;
     total: number;

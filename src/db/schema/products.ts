@@ -1,9 +1,10 @@
 import { relations } from "drizzle-orm";
 import { boolean, foreignKey, index, jsonb, pgTable, text, timestamp, unique, varchar } from "drizzle-orm/pg-core";
-import { productVariants } from "./variants";
-import { categories } from "./categories";
+import { ProductVariant, productVariants } from "./variants";
+import { categories, Category } from "./categories";
 import { StoredFile } from "@/lib/upload/manifest";
 import { CONSTRAINTS } from "../utils/errors/constraints";
+import { ProductSummary } from "@/lib/shop/products/summary";
 
 const PRODUCT_STATUS = ["ACTIVE", "INACTIVE", "ARCHIVED"] as const;
 
@@ -31,6 +32,11 @@ export type ProductStatus = typeof PRODUCT_STATUS[number];
 export type Product = typeof products.$inferSelect;
 export type ProductCreate = Omit<typeof products.$inferInsert, "id">;
 export type ProductUpdate = Partial<Omit<ProductCreate, "id" | "createdAt">>;
+
+export type ProductExtended = Product & {
+    category: Category;
+    variants: ProductVariant[];
+} & ProductSummary;
 
 export const productsRelations = relations(products, ({one, many}) => ({
     category: one(categories, {

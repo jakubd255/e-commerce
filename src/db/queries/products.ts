@@ -3,11 +3,11 @@ import db from "..";
 import { products, productVariants } from "../schema";
 import { eq, and, asc } from "drizzle-orm";
 import { buildProductSearchWhere, getProductOrderBy } from "../filters/products";
-import { summarizeVariants } from "@/lib/shop/products/summary";
+import { summarizeVariants, withSummary } from "@/lib/shop/products/summary";
 import { countTableRows } from "../filters/generic";
 import { Executor, first, newId, one, pageOf } from "../utils/helpers";
 import { ProductVariant } from "../schema/variants";
-import { ProductCreate, ProductUpdate } from "../schema/products";
+import { ProductCreate, ProductExtended, ProductUpdate } from "../schema/products";
 import { ProductData } from "@/lib/validation/product";
 import { StoredFile } from "@/lib/upload/manifest";
 import { createProductVariants, updateProductVariants } from "./variants";
@@ -30,11 +30,6 @@ export const createProductAggregate = async (input: ProductData, images: StoredF
         return product;
     });
 }
-
-const withSummary = <T extends {variants: ProductVariant[]}>(product: T) => ({
-    ...product,
-    ...summarizeVariants(product.variants)
-})
 
 const productWith = {
     variants: {orderBy: [asc(productVariants.position), asc(productVariants.id)]},
@@ -104,5 +99,3 @@ export const getProducts = async (params: ReturnType<typeof parseProductParams>,
     
     return {rows: rows.map(withSummary), total};
 }
-
-export type ProductListItem = Awaited<ReturnType<typeof getProducts>>["rows"][number];

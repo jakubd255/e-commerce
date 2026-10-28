@@ -3,12 +3,12 @@
 import ProductActionsDropdown from "@/components/admin/products/product-actions-dropdown";
 import DataTableColumnHeader from "@/components/data-table/data-table-column-header";
 import { Badge } from "@/components/ui/badge";
-import { ProductListItem } from "@/db/queries/products";
+import { ProductExtended } from "@/db/schema/products";
 import { formatPriceFrom } from "@/lib/shop/products/format";
 import { formatDateTimeShort } from "@/lib/utils/date-format";
 import { ColumnDef } from "@tanstack/react-table";
 
-export const columns: ColumnDef<ProductListItem>[] = [
+export const columns: ColumnDef<ProductExtended>[] = [
     {
         header: "Image",
         cell: ({row}) => row.original.images.length > 0 && (

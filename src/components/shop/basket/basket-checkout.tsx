@@ -4,10 +4,10 @@ import { formatPrice } from "@/lib/shop/products/format";
 import { User } from "lucia";
 import Link from "next/link";
 import BasketLoginHint from "./basket-login-hint";
-import { CartItem } from "@/db/queries/cart-items";
+import { CartItemExtended } from "@/db/schema/cart-items";
 
 interface Props {
-    items: CartItem[];
+    items: CartItemExtended[];
     user?: User | null;
 }
 

@@ -24,6 +24,13 @@ export type ProductVariant = typeof productVariants.$inferSelect;
 export type VariantCreate = Omit<typeof productVariants.$inferInsert, "id">;
 export type VariantUpdate = Partial<Omit<VariantCreate, "id" | "productId" | "createdAt">>;
 
+export type VariantInput = {
+    options: Record<string, string>;
+    price: number;
+    stock: number;
+    sku: string | null;
+}
+
 export const productVariantsRelations = relations(productVariants, ({one}) => ({
     product: one(products, {
         fields: [productVariants.productId],

@@ -1,11 +1,11 @@
-import { ProductListItem } from "@/db/queries/products";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPriceFrom } from "@/lib/shop/products/format";
 import Link from "next/link";
 import ProductCardButton from "./product-card-button";
+import { ProductExtended } from "@/db/schema/products";
 
 interface Props {
-    product: ProductListItem;
+    product: ProductExtended;
 }
 
 export default function ProductCard({product}: Props) {

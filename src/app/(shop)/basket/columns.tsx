@@ -2,12 +2,12 @@
 
 import CartQuantity from "@/components/shop/basket/cart-quantity";
 import DeleteBasketItemButton from "@/components/shop/basket/delete-basket-item-button";
-import { CartItem } from "@/db/queries/cart-items";
+import { CartItemExtended } from "@/db/schema/cart-items";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
 import { formatOptions, formatPrice } from "@/lib/shop/products/format";
 import { ColumnDef } from "@tanstack/react-table";
 
-export const columns: ColumnDef<CartItem>[] = [
+export const columns: ColumnDef<CartItemExtended>[] = [
     {
         id: "image",
         cell: ({row: {original: {variant}}}) => variant.product.images.length > 0 && (

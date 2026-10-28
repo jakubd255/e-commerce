@@ -1,8 +1,8 @@
-import { ProductListItem } from "@/db/queries/products";
+import { ProductExtended } from "@/db/schema/products";
 import ProductCard from "./product-card";
 
 interface Props {
-    products: ProductListItem[];
+    products: ProductExtended[];
 }
 
 export default function ProductsGrid({products}: Props) {

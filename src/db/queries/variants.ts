@@ -2,8 +2,7 @@ import { productVariants } from "../schema";
 import { eq, inArray } from "drizzle-orm";
 import { Executor, first, newId, Tx } from "../utils/helpers";
 import db from "@/db";
-import { VariantCreate, VariantUpdate } from "../schema/variants";
-import { ProductData } from "@/lib/validation/product";
+import { VariantCreate, VariantInput, VariantUpdate } from "../schema/variants";
 import { assignSkus } from "@/lib/shop/products/sku";
 import { createPriceHistoryEntries } from "./price-history";
 import { planVariantSync } from "@/lib/shop/products/sync-plan";
@@ -15,8 +14,6 @@ export const createVariants = async (rows: VariantCreate[], exec: Executor = db)
         .values(rows.map(r => ({id: newId(), ...r})))
         .returning();
 }
-
-type VariantInput = ProductData["variants"][number];
 
 export const createProductVariants = async (tx: Tx, productId: string, slug: string, items: VariantInput[], takenSkus: string[] = []) => {
     if(!items.length) return;
