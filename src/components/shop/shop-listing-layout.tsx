@@ -23,13 +23,13 @@ export function ShopListingLayout({header, products, page, pageSize, total}: Pro
                 <ProductSortSelect/>
             </div>
             <ProductsGrid products={products}/>
-                {total > products.length && (
-                    <PaginationWithLinks
-                        page={page}
-                        totalCount={total}
-                        pageSize={pageSize}
-                    />
-                )}
+            {total > products.length && (
+                <PaginationWithLinks
+                    page={page}
+                    totalCount={total}
+                    pageSize={pageSize}
+                />
+            )}
         </div>
     );
 }

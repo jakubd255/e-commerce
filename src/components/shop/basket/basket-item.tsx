@@ -1,12 +1,12 @@
 "use client";
 
-import { BasketItem as TBasketItem } from "@/db/queries/carts";
+import { CartItem } from "@/db/queries/cart-items";
 import { formatOptions, formatPrice } from "@/lib/shop/products/format";
 import Link from "next/link";
 import DeleteBasketItemButton from "./delete-basket-item-button";
 
 interface Props {
-    item: TBasketItem;
+    item: CartItem;
 }
 
 export default function BasketItem({item}: Props) {

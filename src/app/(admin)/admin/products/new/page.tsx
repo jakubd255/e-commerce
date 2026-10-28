@@ -1,7 +1,9 @@
 import ProductForm from "@/components/admin/products/product-form";
 import { getCategories } from "@/db/queries/categories";
+import { requireAuth } from "@/lib/auth/session";
 
 export default async function AddProductPage() {
+    await requireAuth("product:create");
     const categories = await getCategories();
 
     return(

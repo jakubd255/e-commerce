@@ -51,7 +51,7 @@ export const getCartItemsByUserId = async (userId: string, exec: Executor = db) 
     });
 }
 
-export type BasketItem = Awaited<ReturnType<typeof getCartItemsByCartId>>[number];
+export type CartItem = Awaited<ReturnType<typeof getCartItemsByCartId>>[number];
 
 export const updateCartItemQuantity = async (cartId: string, itemId: string, quantity: number, exec: Executor = db) => {
     return first(await exec

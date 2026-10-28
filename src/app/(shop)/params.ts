@@ -14,7 +14,7 @@ export const parseProductParams = (params: ProductSearchParams) => {
     }
 
     return {
-        ...parseBaseParams({...params, pageSize: 12}),
+        ...parseBaseParams({...params, pageSize: 6}),
         categoryPath: undefined
     }
 }

@@ -3,6 +3,8 @@
 import { createProductAggregate } from "@/db/queries/products";
 import { withDbErrors } from "@/db/utils/errors";
 import { productDbErrors } from "@/db/utils/errors/products";
+import { hasPermission } from "@/lib/auth/permissions";
+import { validateRequest } from "@/lib/auth/session";
 import { definePolicy, FILE_POLICIES } from "@/lib/upload/policy";
 import { syncFiles } from "@/lib/upload/sync-files";
 import { actionFailure } from "@/lib/utils/action-result";
@@ -12,6 +14,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export default async function addProductAction(_: unknown, data: FormData) {
+    const {user} = await validateRequest();
+    if(!hasPermission(user, "product:create")) {
+        return actionFailure().message("You dont have permission to create products.").build();
+    }
+
     const validationResult = parseFormData(addProductSchema, data);
     if(!validationResult.success) {
         const rawData = validationResult.rawData;

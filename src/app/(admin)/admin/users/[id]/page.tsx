@@ -17,17 +17,7 @@ export default async function AdminUserEditPage({params}: Props) {
 
     const {id} = await params;
     const user = await getUserById(id);
-    if(!user) {
-        notFound();
-    }
-
-    const permissions = {
-        profile: hasPermission(session.user, "user:update:profile"),
-        tokenResend: hasPermission(session.user, "token:resend"),
-        security: hasPermission(session.user, "user:update:security"),
-        role: hasPermission(session.user, "user:update:role"),
-        delete: hasPermission(session.user, "user:delete")
-    }
+    if(!user) notFound();
 
     return(
         <div className="flex flex-col gap-6 w-full">
@@ -35,19 +25,19 @@ export default async function AdminUserEditPage({params}: Props) {
                 Update user
             </h1>
             <div className="flex flex-col gap-6">
-                {permissions.profile ? (
+                {hasPermission(session.user, "user:update:profile") ? (
                     <ProfileSection user={user}/>
                 ) : null}
-                {permissions.tokenResend ? (
+                {hasPermission(session.user, "token:resend") ? (
                     <EmailSection user={user}/>
                 ) : null}
-                {permissions.security ? (
+                {hasPermission(session.user, "user:update:security") ? (
                     <SecuritySection user={user}/>
                 ) : null}
-                {permissions.role ? (
+                {hasPermission(session.user, "user:update:role") ? (
                     <RoleSection user={user}/>
                 ) : null}
-                {permissions.delete ? (                    
+                {hasPermission(session.user, "user:delete") ? (                    
                     <DeleteUserSection user={user} disabled={session.user.id === user.id}/>
                 ) : null}
             </div>
