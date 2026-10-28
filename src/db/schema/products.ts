@@ -15,7 +15,7 @@ export const products = pgTable("products", {
     images: jsonb("images").$type<StoredFile[]>().notNull().default([]),
     active: boolean().notNull().default(true),
     optionNames: text().array().notNull().default([]),
-    categoryId: text(),
+    categoryId: text().notNull(),
     createdAt: timestamp({withTimezone: true}).defaultNow().notNull()
 }, t => [
     unique(CONSTRAINTS.productsSlug).on(t.slug),

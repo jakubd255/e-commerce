@@ -11,12 +11,13 @@ interface Props {
 
 export default async function ShopCategoryPage(props: Props) {
     const [{path}, searchParams] = await Promise.all([props.params, props.searchParams]);
-    const parsed = parseProductParams(searchParams);
-
-    const {page, pageSize} = parsed;
-    const {rows, total} = await getProducts(parsed);
+    const parsed = parseProductParams({...searchParams});
 
     const categoryPath = path?.join("/");
+
+    const {page, pageSize} = parsed;
+    const {rows, total} = await getProducts({...parsed, categoryPath});
+    
     const categories = await getCategoriesTree();
     const crumbs = buildBreadcrumbs(categories, categoryPath);
 
