@@ -3,11 +3,11 @@
 import { useActionState } from "react";
 import logInAction from "@/actions/auth/log-in";
 import FormSubmitButton from "../kit/form/form-submit-button";
-import RedirectToCollector from "./redirect-to-collector";
 import { FieldGroup, Form } from "../kit/form/form";
 import { PasswordField, TextField } from "../kit/form/fields";
 
-export default function LogInForm() {
+
+export default function LogInForm({redirectTo}: {redirectTo?: string}) {
     const [state, action, pending] = useActionState(logInAction, undefined);
     
     return(
@@ -26,8 +26,13 @@ export default function LogInForm() {
                     errors={state?.errors?.password}
                     forgotPassword
                 />
+                <input 
+                    type="hidden" 
+                    name="redirectTo" 
+                    value={redirectTo ?? "/"} 
+                    hidden
+                />
             </FieldGroup>
-            <RedirectToCollector/>
             <FormSubmitButton pending={pending}>
                 Log in
             </FormSubmitButton>

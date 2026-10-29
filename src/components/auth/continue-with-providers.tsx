@@ -4,16 +4,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { Button } from "../ui/button";
 import { AVAILABLE_PROVIDERS } from "@/lib/auth/oauth";
-import useRedirectTo from "@/lib/hooks/use-redirect-to";
 
-export default function ContinueWithProviders() {
-    const redirectTo = useRedirectTo();
-        
+interface Props {
+    redirectTo?: string;
+}
+
+export default function ContinueWithProviders({redirectTo}: Props) {
+    const safeRedirectTo = redirectTo?.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : undefined;
+
     return(
         <div className="flex flex-col gap-3">
             {AVAILABLE_PROVIDERS.map(provider => (
                 <Button variant="outline" key={provider.key} asChild>
-                    <Link href={{pathname: provider.url, query: redirectTo}}>
+                    <Link href={{pathname: provider.url, query: safeRedirectTo}}>
                         <Image
                             src={provider.iconLight}
                             alt={`${provider.label} icon`}

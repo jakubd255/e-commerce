@@ -2,7 +2,7 @@
 
 import updateCartItemAction from "@/actions/cart/update-cart-item";
 import CounterButton from "@/components/ui/counter-button";
-import { BasketItem } from "@/db/queries/carts";
+import { CartItemExtended } from "@/db/schema/cart-items";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
 import { handleActionResult } from "@/lib/utils/action-result";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 const DELAY_MS = 500;
 
 interface Props {
-    item: BasketItem;
+    item: CartItemExtended;
     max: number;
 }
 

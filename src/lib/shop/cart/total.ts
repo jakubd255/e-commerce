@@ -1,6 +1,6 @@
-import { BasketItem } from "@/db/queries/carts";
+import { CartItemExtended } from "@/db/schema/cart-items";
 
-export const countTotal = (items: BasketItem[]) => {
+export const countTotal = (items: CartItemExtended[]) => {
     if(!items.length) return 0;
     return items
         .map(item => item.quantity * item.variant.price)

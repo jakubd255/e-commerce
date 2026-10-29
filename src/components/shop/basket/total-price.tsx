@@ -1,9 +1,9 @@
-import { BasketItem } from "@/db/queries/carts";
+import { CartItemExtended } from "@/db/schema/cart-items";
 import { countTotal } from "@/lib/shop/cart/total";
 import { formatPrice } from "@/lib/shop/products/format";
 
 interface Props {
-    items: BasketItem[];
+    items: CartItemExtended[];
 }
 
 export default function TotalPrice({items}: Props) {

@@ -23,7 +23,9 @@ export default async function updateAvatarAction(_: unknown, data: FormData) {
         data,
         policy: definePolicy(FILE_POLICIES.images, {maxFiles: 1}),
         current: user.profileImage ? [{url: user.profileImage, name: ""}] : [],
-        persist: (files) => updateUser(id, {profileImage: files[0]?.url ?? null}),
+        persist: async (files) => {
+            await updateUser(id, {profileImage: files[0]?.url ?? null})
+        },
         scope: user.id
     });
 
