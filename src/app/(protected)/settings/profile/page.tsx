@@ -1,5 +1,4 @@
 import UpdateProfileForm from "@/components/settings/profile/update-profile-form";
-import UpdateProfileImage from "@/components/settings/profile/update-profile-image";
 import { requireAuth } from "@/lib/auth/session";
 import { APP_TITLE } from "@/lib/constants";
 import { Metadata } from "next";
@@ -18,7 +17,6 @@ export default async function SettingsProfilePage() {
             </h1>
             <div className="gap-6 lg:gap-10 flex lg:flex-row flex-col-reverse">
                 <UpdateProfileForm user={user}/>
-                <UpdateProfileImage user={user}/>
             </div>
         </div>
     );

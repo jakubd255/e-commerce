@@ -1,12 +1,12 @@
-import { ProductData } from "@/lib/validation/product";
+import { ProductInput } from "@/lib/validation/product";
 import { rowKey } from "./variants";
 
-type Incoming = ProductData["variants"][number];
+type Incoming = ProductInput["variants"][number];
 type Existing = {
     id: string; 
     options: Record<string, string>; 
     price: number; 
-    sku: string
+    sku: string;
 }
 
 export const planVariantSync = (existing: Existing[], incoming: Incoming[]) => {

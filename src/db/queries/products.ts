@@ -3,12 +3,11 @@ import db from "..";
 import { products, productVariants } from "../schema";
 import { eq, and, asc } from "drizzle-orm";
 import { buildProductSearchWhere, getProductOrderBy } from "../filters/products";
-import { summarizeVariants, withSummary } from "@/lib/shop/products/summary";
+import { withSummary } from "@/lib/shop/products/summary";
 import { countTableRows } from "../filters/generic";
 import { Executor, first, newId, one, pageOf } from "../utils/helpers";
-import { ProductVariant } from "../schema/variants";
-import { ProductCreate, ProductExtended, ProductUpdate } from "../schema/products";
-import { ProductData } from "@/lib/validation/product";
+import { ProductCreate, ProductUpdate } from "../schema/products";
+import { ProductInput } from "@/lib/validation/product";
 import { StoredFile } from "@/lib/upload/manifest";
 import { createProductVariants, updateProductVariants } from "./variants";
 
@@ -21,7 +20,7 @@ export const createProduct = async (data: ProductCreate, exec: Executor = db) =>
         .returning());
 }
 
-export const createProductAggregate = async (input: ProductData, images: StoredFile[]) => {
+export const createProductAggregate = async (input: ProductInput, images: StoredFile[]) => {
     const {variants, ...data} = input;
 
     return await db.transaction(async tx => {
@@ -62,7 +61,7 @@ export const updateProduct = async (id: string, data: ProductUpdate, exec: Execu
         .returning());
 }
 
-export const updateProductAggregate = async (id: string, input: ProductData, images: StoredFile[]) => {
+export const updateProductAggregate = async (id: string, input: ProductInput, images: StoredFile[]) => {
     const {variants, ...data} = input;
 
     return await db.transaction(async tx => {

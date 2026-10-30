@@ -5,6 +5,7 @@ import { sessions } from "./sessions";
 import { tokens } from "./tokens";
 import { accounts } from "./accounts";
 import { auditLogs } from "./audit-logs";
+import { addresses } from "./addresses";
 
 export const users = pgTable("users", {
     id: text().primaryKey().notNull(),
@@ -13,10 +14,10 @@ export const users = pgTable("users", {
     pendingEmail: text(),
     verified: boolean().default(false).notNull(),
     password: text(),
-    profileImage: text(),
-    bio: text(),
     role: text({enum: ROLES}).default("USER").notNull(),
     blocked: boolean().default(false).notNull(),
+    defaultShippingAddressId: text().references(() => addresses.id, {onDelete: "set null"}),
+    defaultBillingAddressId: text().references(() => addresses.id, {onDelete: "set null"}),
     createdAt: timestamp({withTimezone: true}).defaultNow().notNull()
 });
 
@@ -27,8 +28,6 @@ export type UserUpdate = Partial<Omit<UserCreate, "id" | "createdAt">>;
 export interface UserProfile {
     id: string;
     name: string;
-    bio?: string | null;
-    profileImage?: string | null;
     email: string;
     pendingEmail?: string | null;
 }
@@ -37,5 +36,6 @@ export const usersRelations = relations(users, ({many}) => ({
     sessions: many(sessions),
     tokens: many(tokens),
     accounts: many(accounts),
-    auditLogs: many(auditLogs)
+    auditLogs: many(auditLogs),
+    addresses: (many(addresses))
 }));

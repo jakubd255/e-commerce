@@ -1,8 +1,7 @@
 "use client";
 
-import { LogOut, ShieldAlert, UserCog } from "lucide-react";
+import { LogOut, ShieldAlert, UserCog, UserIcon } from "lucide-react";
 import logOutAction from "@/actions/auth/log-out";
-import UserAvatar from "./kit/user-avatar";
 import { hasPermission } from "@/lib/auth/permissions";
 import ActionsMenu from "./kit/actions-menu";
 import { User } from "lucia";
@@ -14,9 +13,8 @@ interface Props {
 export default function NavbarUserDropdown({user}: Props) {
     return(
         <ActionsMenu
-            trigger={<UserAvatar user={user} hideBorder/>}
+            trigger={<UserIcon/>}
             triggerVariant="outline"
-            triggerClassName="rounded-full"
             entries={[
                 {heading: user.name},
                 {
