@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { DarkModeToggle } from "./dark-mode-toggle";
 import NavbarUserDropdown from "./navbar-user-dropdown";
-import NavbarLogInDropdown from "./navbar-login-dropdown";
 import BasketDrawer from "./shop/basket/basket-drawer";
 import { APP_TITLE } from "@/lib/constants";
 import CategoryNavigation from "./shop/category-navigation";
@@ -20,13 +19,11 @@ export default function Navbar({showUser=false, showCategories=false, showBasket
                     {APP_TITLE}
                 </h1>
             </Link>
-            {showCategories && (
-                <CategoryNavigation/>
-            )}
+            {showCategories && <CategoryNavigation/>}
             <div className="flex gap-2">
                 <DarkModeToggle/>
                 {showBasket && <BasketDrawer/>}
-                {showUser ? <NavbarUserDropdown/> : <NavbarLogInDropdown/>}
+                {showUser && <NavbarUserDropdown/>}
             </div>
         </header>
     );

@@ -5,6 +5,7 @@ import { User } from "@/db/schema/users";
 import { useFormAction } from "@/lib/hooks/use-form-action";
 import { useDialogControl } from "@/components/kit/dialog-launcher";
 import ActionDialog from "@/components/kit/action-dialog";
+import { useRouter } from "next/navigation";
 
 interface Props {
     user: User;
@@ -12,8 +13,15 @@ interface Props {
 }
 
 export default function DeleteUserDialog({user, redirect=false}: Props) {
+    const router = useRouter();
     const {close} = useDialogControl();
-    const [_, action, pending] = useFormAction(() => deleteUserAction(user.id, redirect), {onSuccess: close});
+
+    const onSuccess = () => {
+        close();
+        if(redirect) router.push("/admin/users");
+    }
+    
+    const [_, action, pending] = useFormAction(() => deleteUserAction(user.id), {onSuccess});
 
     return(
         <ActionDialog

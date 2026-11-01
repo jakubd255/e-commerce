@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, ShieldAlert, UserCog, UserIcon } from "lucide-react";
+import { LogIn, LogOut, ShieldAlert, UserCog, UserIcon } from "lucide-react";
 import logOutAction from "@/actions/auth/log-out";
 import { hasPermission } from "@/lib/auth/permissions";
 import ActionsMenu from "./kit/actions-menu";
@@ -8,7 +8,18 @@ import { useSession } from "./providers/session-provider";
 
 export default function NavbarUserDropdown() {
     const {user} = useSession();
-    if(!user) return null;
+
+    if(!user) return(
+        <ActionsMenu
+            trigger={<UserIcon/>}
+            triggerVariant="outline"
+            entries={[{
+                label: "Log in", 
+                icon: LogIn, 
+                href: "/auth/log-in"
+            }]}
+        />
+    );
 
     return(
         <ActionsMenu

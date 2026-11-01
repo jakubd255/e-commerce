@@ -27,7 +27,7 @@ export default async function updatePasswordAction(_: unknown, data: FormData) {
     }
 
     if(!validatePassword(currentPassword, user.password)) {
-        return  actionFailure({currentPassword: ["Invalid password"]}).build();
+        return actionFailure({currentPassword: ["Invalid password"]}).build();
     }
 
     await updateUserPassword(user.id, newPassword);

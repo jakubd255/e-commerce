@@ -23,6 +23,7 @@ import FileGallery from "@/components/kit/file-input/file-gallery";
 import { ProductVariant } from "@/db/schema/variants";
 import { Product } from "@/db/schema/products";
 import updateProductAction from "@/actions/products/update-product";
+import { useRouter } from "next/navigation";
 
 interface Props {
     product?: Product & {category: Category, variants: ProductVariant[]}
@@ -30,6 +31,8 @@ interface Props {
 }
 
 export default function ProductForm({product, categories}: Props) {
+    const router = useRouter();
+
     const {values, set, bind} = useFormValues({
         name: product?.name ?? "", 
         slug: product?.slug ?? "", 
@@ -65,7 +68,9 @@ export default function ProductForm({product, categories}: Props) {
     const policy = definePolicy(FILE_POLICIES.images, {transport: "auto"});
     const fileInput = useFileInput(product?.images ?? [], policy, {scope: "gallery"});
 
-    const [state, action, pending] = useFormAction(product ? updateProductAction : addProductAction);
+    const onSuccess = () => router.push("/admin/products");
+
+    const [state, action, pending] = useFormAction(product ? updateProductAction : addProductAction, {onSuccess});
     
     return(
         <div className="max-w-200">

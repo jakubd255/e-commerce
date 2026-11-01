@@ -3,7 +3,9 @@
 import disconnectOAuthAccountAction from "@/actions/accounts/disconnect-account";
 import ActionsMenu from "@/components/kit/actions-menu";
 import { OAuthAccount } from "@/db/schema/accounts";
+import { handleActionResult } from "@/lib/utils/action-result";
 import { Ellipsis } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface Props {
     provider: OAuthAccount;
@@ -11,8 +13,14 @@ interface Props {
 }
 
 export default function ProviderDropdownMenu({provider, disabled=false}: Props) {
+    const router = useRouter();
+    
     const handleDisconnect = async () => {
-        await disconnectOAuthAccountAction(provider.id, true);
+        const result = await disconnectOAuthAccountAction(provider.id);
+        handleActionResult(result);
+        if(result.success) {
+            router.push("/settings/connected-accounts");
+        }
     }
 
     return(

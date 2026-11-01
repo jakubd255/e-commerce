@@ -11,12 +11,15 @@ import { AddressWithDefaults } from "@/db/schema/addresses";
 import { useFormAction } from "@/lib/hooks/use-form-action";
 import { useFormValues } from "@/lib/hooks/use-form-values";
 import countryList from "country-list";
+import { useRouter } from "next/navigation";
 
 interface Props {
     address?: AddressWithDefaults;
 }
 
 export default function AddressForm({address}: Props) {
+    const router = useRouter();
+    
     const countries = countryList.getData().map(c => ({label: c.name, value: c.code}));
 
     const {values, bind, set} = useFormValues({
@@ -35,7 +38,9 @@ export default function AddressForm({address}: Props) {
         region: address?.region ?? ""
     });
 
-    const [state, action, pending] = useFormAction(address ? updateAddressAction : addAddressAction);
+    const onSuccess = () => router.push("/settings/shipping-billing");
+
+    const [state, action, pending] = useFormAction(address ? updateAddressAction : addAddressAction, {onSuccess});
 
     return(
         <Form action={action}>

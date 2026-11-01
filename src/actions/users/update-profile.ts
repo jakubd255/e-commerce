@@ -4,9 +4,9 @@ import { validateRequest } from "@/lib/auth/session";
 import { getUserById, updateUser } from "@/db/queries/users";
 import { hasPermission } from "@/lib/auth/permissions";
 import { updateProfileSchema } from "@/lib/validation/user";
-import { revalidatePath } from "next/cache";
 import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
+import { refresh, revalidatePath } from "next/cache";
 
 export default async function updateProfileAction(_: unknown, data: FormData) {
     const validationResult = parseFormData(updateProfileSchema, data);
@@ -27,7 +27,8 @@ export default async function updateProfileAction(_: unknown, data: FormData) {
     
     await updateUser(user.id, {name});
 
-    revalidatePath("/");
+    revalidatePath("/admin/users");
+    refresh();
     
     return  actionSuccess().build();
 }

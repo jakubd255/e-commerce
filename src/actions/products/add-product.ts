@@ -7,11 +7,10 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { validateRequest } from "@/lib/auth/session";
 import { definePolicy, FILE_POLICIES } from "@/lib/upload/policy";
 import { syncFiles } from "@/lib/upload/sync-files";
-import { actionFailure } from "@/lib/utils/action-result";
+import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
 import { addProductSchema } from "@/lib/validation/product";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
 export default async function addProductAction(_: unknown, data: FormData) {
     const {user} = await validateRequest();
@@ -39,5 +38,5 @@ export default async function addProductAction(_: unknown, data: FormData) {
     revalidatePath("/admin/products");
     revalidatePath("/");
     
-    redirect("/admin/products");
+    return actionSuccess().build();
 }

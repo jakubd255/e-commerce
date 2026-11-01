@@ -2,7 +2,7 @@
 
 import { createUserAddressAggregate } from "@/db/queries/addresses";
 import { validateRequest } from "@/lib/auth/session";
-import { actionFailure } from "@/lib/utils/action-result";
+import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
 import { addAddressSchema } from "@/lib/validation/address";
 import { redirect } from "next/navigation";
@@ -19,5 +19,5 @@ export default async function addAddressAction(_: unknown, data: FormData) {
 
     await createUserAddressAggregate(validationResult.data, user.id);
 
-    return redirect("/settings/shipping-billing");
+    return actionSuccess().build();
 }
