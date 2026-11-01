@@ -74,4 +74,4 @@ export const buildBreadcrumbs = (tree: CategoryNode[], categoryPath?: string): C
 export const getCategoryBreadcrumbs = async (categoryPath?: string) => {
   const tree = await getCategoriesTree();
   return buildBreadcrumbs(tree, categoryPath);
-};
+}

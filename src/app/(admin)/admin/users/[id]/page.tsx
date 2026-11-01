@@ -7,6 +7,11 @@ import { getUserById } from "@/db/queries/users";
 import { requireAuth } from "@/lib/auth/session";
 import { hasPermission } from "@/lib/auth/permissions";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Update user"
+}
 
 interface Props {
     params: Promise<{id: string}>;

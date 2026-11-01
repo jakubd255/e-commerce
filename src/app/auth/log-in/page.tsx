@@ -6,8 +6,10 @@ import { APP_TITLE } from "@/lib/constants";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: `Log in to ${APP_TITLE}`,
-};
+    title: {
+        absolute: `Log in to ${APP_TITLE}`
+    }
+}
 
 interface Props {
     searchParams: Promise<{redirectTo?: string}>;

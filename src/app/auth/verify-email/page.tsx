@@ -1,6 +1,11 @@
 import ResendVerificationTokenForm from "@/components/auth/resend-verification-token-form";
 import VerifyEmailForm from "@/components/auth/verify-email-form";
 import { Separator } from "@/components/ui/separator";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Verify email"
+}
 
 interface Props {
     searchParams: Promise<{userId?: string}>

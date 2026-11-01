@@ -1,11 +1,10 @@
 import AddressForm from "@/components/settings/shipping-billing/address-form";
 import { getAddressById } from "@/db/queries/addresses";
-import { APP_TITLE } from "@/lib/constants";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
-    title: `Update address | ${APP_TITLE}`
+    title: "Update address"
 }
 
 interface Props {

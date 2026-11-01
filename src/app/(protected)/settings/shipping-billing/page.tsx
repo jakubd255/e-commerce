@@ -3,13 +3,12 @@ import AddressCard from "@/components/settings/shipping-billing/address-card";
 import { Button } from "@/components/ui/button";
 import { getAddressesByUserId } from "@/db/queries/addresses";
 import { requireAuth } from "@/lib/auth/session";
-import { APP_TITLE } from "@/lib/constants";
 import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-    title: `Shipping & Billing | ${APP_TITLE}`,
-};
+    title: "Shipping & Billing"
+}
 
 export default async function ShippingBillingPage() {
     const {user} = await requireAuth();

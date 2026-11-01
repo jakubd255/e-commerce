@@ -1,10 +1,9 @@
 import AddressForm from "@/components/settings/shipping-billing/address-form";
-import { APP_TITLE } from "@/lib/constants";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: `New address | ${APP_TITLE}`,
-};
+    title: "New address"
+}
 
 export default function NewAddressPage() {
     return(

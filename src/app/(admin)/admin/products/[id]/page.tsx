@@ -2,7 +2,12 @@ import ProductForm from "@/components/admin/products/product-form";
 import { getCategories } from "@/db/queries/categories";
 import { getProductById } from "@/db/queries/products";
 import { requireAuth } from "@/lib/auth/session";
+import { Metadata } from "next";
 import { notFound } from "next/navigation";
+
+export const metadata: Metadata = {
+    title: "Update product"
+}
 
 interface Props {
     params: Promise<{id: string}>;

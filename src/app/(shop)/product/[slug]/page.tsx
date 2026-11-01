@@ -4,14 +4,28 @@ import ProductImagesGallery from "@/components/shop/products/product-images-gall
 import VariantPurchase from "@/components/shop/products/variant-purchase";
 import { getCategoryBreadcrumbs } from "@/lib/shop/categories/tree";
 import ShopBreadcrumbs from "@/components/shop/products/shop-breadcrumbs";
+import { cache } from "react";
+import { Metadata } from "next";
 
 interface Props {
     params: Promise<{slug: string}>;
 }
 
+const getProduct = cache(async (slug: string) => {
+    return await getProductBySlug(slug);
+});
+
+export async function generateMetadata({params}: Pick<Props, "params">): Promise<Metadata> {
+    const {slug} = await params;
+    const product = await getProduct(slug);
+
+    if(!product) return {title: "Product not found"};
+    return {title: product.name};
+}
+
 export default async function ProductPage({params}: Props) {
     const {slug} = await params;
-    const product = await getProductBySlug(slug);
+    const product = await getProduct(slug);
     if(!product) notFound();
 
     const crumbs = await getCategoryBreadcrumbs(product.category.path);
