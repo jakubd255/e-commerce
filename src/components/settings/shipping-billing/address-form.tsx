@@ -13,26 +13,26 @@ import { useFormValues } from "@/lib/hooks/use-form-values";
 import countryList from "country-list";
 
 interface Props {
-    address: AddressWithDefaults;
+    address?: AddressWithDefaults;
 }
 
 export default function AddressForm({address}: Props) {
     const countries = countryList.getData().map(c => ({label: c.name, value: c.code}));
 
     const {values, bind, set} = useFormValues({
-        isDefaultBilling: String(address.isDefaultBilling ?? false),
-        isDefaultShipping: String(address.isDefaultShipping ?? false),
-        firstName: address.firstName ?? "",
-        lastName: address.lastName ?? "",
-        phone: address.phone ?? "",
-        companyName: address.companyName ?? "",
-        taxId: address.taxId ?? "",
-        street: address.street ?? "",
-        addressLine2: address.addressLine2 ?? "",
-        country: address.country ?? "",
-        postalCode: address.postalCode ?? "",
-        city: address.city ?? "",
-        region: address.region ?? ""
+        isDefaultBilling: String(address?.isDefaultBilling ?? false),
+        isDefaultShipping: String(address?.isDefaultShipping ?? false),
+        firstName: address?.firstName ?? "",
+        lastName: address?.lastName ?? "",
+        phone: address?.phone ?? "",
+        companyName: address?.companyName ?? "",
+        taxId: address?.taxId ?? "",
+        street: address?.street ?? "",
+        addressLine2: address?.addressLine2 ?? "",
+        country: address?.country ?? "",
+        postalCode: address?.postalCode ?? "",
+        city: address?.city ?? "",
+        region: address?.region ?? ""
     });
 
     const [state, action, pending] = useFormAction(address ? updateAddressAction : addAddressAction);

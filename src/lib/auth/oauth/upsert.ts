@@ -14,7 +14,7 @@ interface HandleOAuthParams {
 }
 
 export async function handleOAuthLoginOrRegister(params: HandleOAuthParams): Promise<string | null> {
-	const {provider, providerUserId, providerUsername, email, name, profileImage, session} = params;
+	const {provider, providerUserId, providerUsername, email, name, session} = params;
 
 	const existingAccount = await getUserByOAuthAccount(provider, providerUserId);
 	if(existingAccount?.user) {
@@ -30,12 +30,12 @@ export async function handleOAuthLoginOrRegister(params: HandleOAuthParams): Pro
 	//If user not logged in - registration
 	const existingUser = await getUserByEmail(email);
 	if(!existingUser) {
-		const user = await createUser({name, email, verified: true, profileImage});
+		const user = await createUser({name, email, verified: true});
 		await createOAuthAccount(user.id, provider, providerUserId, email);
 		return user.id;
 	}
 	else if(!existingUser.verified) {
-		await updateUser(existingUser.id, {verified: true, name, profileImage});
+		await updateUser(existingUser.id, {verified: true, name});
 		await createOAuthAccount(existingUser.id, provider, providerUserId, email);
 		return existingUser.id;
 	}
