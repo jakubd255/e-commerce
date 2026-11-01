@@ -14,7 +14,7 @@ export default async function updateProfileAction(_: unknown, data: FormData) {
         return actionFailure(validationResult.errors).build();
     }
 
-    const {id, name, bio} = validationResult.data;
+    const {id, name} = validationResult.data;
 
     const [session, user] = await Promise.all([validateRequest(), getUserById(id)]);
     if(!session.user || ! user) {
@@ -25,7 +25,7 @@ export default async function updateProfileAction(_: unknown, data: FormData) {
         return  actionFailure().message("You dont have permission to update user's profile").build();
     }
     
-    await updateUser(user.id, {name, bio});
+    await updateUser(user.id, {name});
 
     revalidatePath("/");
     

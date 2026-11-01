@@ -6,6 +6,7 @@ import { CartItemExtended } from "@/db/schema/cart-items";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
 import { handleActionResult } from "@/lib/utils/action-result";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useBasket } from "./basket-provider";
 
 const DELAY_MS = 500;
 
@@ -14,7 +15,9 @@ interface Props {
     max: number;
 }
 
-export default function CartQuantity({item, max = MAX_ITEM_QUANTITY}: Props) {
+export default function BasketIetmQuantity({item, max = MAX_ITEM_QUANTITY}: Props) {
+    const {updateItemQuantity} = useBasket();
+
     const {quantity} = item;
 
     const [value, setValue] = useState(quantity);
@@ -33,7 +36,10 @@ export default function CartQuantity({item, max = MAX_ITEM_QUANTITY}: Props) {
         startTransition(async () => {
             const result = await updateCartItemAction(item.id, target);
             handleActionResult(result);
-            if(!result.success) {
+            if(result.success) {
+                updateItemQuantity(item.id, target);
+            }
+            else {
                 latest.current = server.current;
                 setValue(server.current);
             }

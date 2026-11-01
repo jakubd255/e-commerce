@@ -20,7 +20,7 @@ export default async function deleteProductAcion(id: string) {
     }
         
     revalidatePath("/admin/products");
-    revalidatePath("/products");
+    revalidatePath("/");
 
     return actionSuccess().build();
 }

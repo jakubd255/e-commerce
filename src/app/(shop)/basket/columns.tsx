@@ -1,6 +1,6 @@
 "use client";
 
-import CartQuantity from "@/components/shop/basket/cart-quantity";
+import BasketIetmQuantity from "@/components/shop/basket/basket-item-quantity";
 import DeleteBasketItemButton from "@/components/shop/basket/delete-basket-item-button";
 import { CartItemExtended } from "@/db/schema/cart-items";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
@@ -32,7 +32,7 @@ export const columns: ColumnDef<CartItemExtended>[] = [
     {
         header: "Quantity",
         cell: ({row: {original: item}}) => (
-            <CartQuantity 
+            <BasketIetmQuantity 
                 item={item}
                 max={Math.min(item.variant.stock, MAX_ITEM_QUANTITY)}
             />

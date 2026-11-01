@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Button } from "../../ui/button";
-import AddToCartButton from "./add-to-card-button";
+import { Button } from "@/components/ui/button";
+import AddToBasketButton from "./add-to-basket-button";
 
 interface Props {
     href: string;
@@ -21,13 +21,13 @@ export default function ProductCardButton({href, productId, variant}: Props) {
     );
     
     else return(
-        <AddToCartButton
+        <AddToBasketButton
             productId={productId}
             variantId={variant.id}
             disabled={variant.stock < 1}
             className="w-full"
         >
             {variant.stock < 1 ? "Out of stock" : "Add to basket"}
-        </AddToCartButton>
+        </AddToBasketButton>
     );
 }

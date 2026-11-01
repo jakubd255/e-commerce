@@ -1,14 +1,15 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/components/ui/drawer";
-import { getCurrentCartItems } from "@/lib/shop/cart/current";
 import BasketItem from "./basket-item";
-import BasketTrigger from "./basket-trigger";
 import Link from "next/link";
 import TotalPrice from "./total-price";
+import BasketTrigger from "./basket-trigger";
+import { useBasket } from "./basket-provider";
 
-export default async function BasketDrawer() {
-    const items = await getCurrentCartItems();
-
+export default function BasketDrawer() {
+    const {items} = useBasket();
     const isEmpty = items.length === 0;
 
     return(

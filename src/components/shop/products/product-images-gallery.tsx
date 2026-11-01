@@ -2,7 +2,7 @@
 
 import { StoredFile } from "@/lib/upload/manifest";
 import { useEffect, useState } from "react";
-import { Carousel, CarouselApi, CarouselContent, CarouselItem } from "../../ui/carousel";
+import { Carousel, CarouselApi, CarouselContent, CarouselItem } from "@/components/ui/carousel";
 import { cn } from "@/lib/utils/cn";
 
 interface Props {

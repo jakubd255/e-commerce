@@ -16,7 +16,7 @@ export default async function setProductActiveAction(id: string, active: boolean
     if(!product) return actionFailure().build();
 
     revalidatePath("/admin/products");
-    revalidatePath("/products");
+    revalidatePath("/");
     
     return actionSuccess().build();
 }

@@ -17,7 +17,7 @@ export default async function addAddressAction(_: unknown, data: FormData) {
     const {user} = await validateRequest();
     if(!user) return actionFailure().build();
 
-    const address = await createUserAddressAggregate(validationResult.data, user.id);
+    await createUserAddressAggregate(validationResult.data, user.id);
 
     return redirect("/settings/shipping-billing");
 }

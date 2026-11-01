@@ -1,21 +1,24 @@
 "use client";
 
 import { formatPrice, formatPriceFrom } from "@/lib/shop/products/format";
-import { CounterButton } from "../../ui/counter-button";
-import { Button } from "../../ui/button";
+import { CounterButton } from "@/components/ui/counter-button";
 import { useState, useTransition } from "react";
-import SelectInput from "../../kit/form/select-input";
-import { Label } from "../../ui/label";
+import SelectInput from "@/components/kit/form/select-input";
+import { Label } from "@/components/ui/label";
 import { handleActionResult } from "@/lib/utils/action-result";
 import addToCartAction from "@/actions/cart/add-to-cart";
 import { MAX_ITEM_QUANTITY } from "@/lib/shop/cart/constants";
 import { ProductExtended } from "@/db/schema/products";
+import { useBasket } from "../basket/basket-provider";
+import AddToBasketButton from "./add-to-basket-button";
 
 interface Props {
     product: ProductExtended;
 }
 
 export default function VariantPurchase({product}: Props) {
+    const {addItem} = useBasket();
+    
     const [selection, setSelection] = useState<Record<string, string>>({});
     const [quantity, setQuantity] = useState(1);
 
@@ -45,6 +48,7 @@ export default function VariantPurchase({product}: Props) {
         startTransition(async () => {
             const result = await addToCartAction(product.id, variant.id, quantity);
             handleActionResult(result);
+            if(result.ok) addItem(result.item);
         });
     }
     
@@ -84,13 +88,13 @@ export default function VariantPurchase({product}: Props) {
                     onChange={setQuantity}
                     disabled={!available}
                 />
-                <Button 
-                    variant="outline" 
+                <AddToBasketButton 
+                    variant="default" 
+                    productId={product.id}
+                    variantId={variant?.id}
+                    quantity={quantity}
                     disabled={!available || !variant || pending} 
-                    onClick={handleAddTobasket}
-                >
-                    Add to basket
-                </Button>
+                />
             </div>
         </div>
     );

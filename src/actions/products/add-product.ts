@@ -37,7 +37,7 @@ export default async function addProductAction(_: unknown, data: FormData) {
     if(!result.ok) return actionFailure().errors(result.error).build();
 
     revalidatePath("/admin/products");
-    revalidatePath("/products");
+    revalidatePath("/");
     
     redirect("/admin/products");
 }

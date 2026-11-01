@@ -51,6 +51,13 @@ export const getCartItemsByUserId = async (userId: string, exec: Executor = db) 
     });
 }
 
+export const getCartItemById = async (id: string, exec: Executor = db) => {
+    return await exec.query.cartItems.findFirst({
+        where: eq(cartItems.id, id),
+        with: cartItemsWith
+    });
+}
+
 export const updateCartItemQuantity = async (cartId: string, itemId: string, quantity: number, exec: Executor = db) => {
     return first(await exec
         .update(cartItems)
@@ -77,8 +84,9 @@ export const updateCartItemQuantityOrDelete = async (cartId: string, itemId: str
 
 export const addCartItemAggregate = async (cartId: string, variantId: string, quantity: number) => {
     return await db.transaction(async tx => {
-        const item = await createOrIncrementCartItem(cartId, variantId, quantity, tx);
+        const {id} = await createOrIncrementCartItem(cartId, variantId, quantity, tx);
         await updateCartUpdatedAt(cartId, tx);
-        return item;
+
+        return await getCartItemById(id, tx);
     });
 }

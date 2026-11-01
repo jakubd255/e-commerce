@@ -1,7 +1,7 @@
 import ProductSortSelect from "./products-sort-select";
 import ProductsGrid from "./products-grid";
 import ProductsCount from "./products-count";
-import { PaginationWithLinks } from "../../ui/pagination-with-links";
+import { PaginationWithLinks } from "@/components/ui/pagination-with-links";
 import { ProductExtended } from "@/db/schema/products";
 
 interface Props {

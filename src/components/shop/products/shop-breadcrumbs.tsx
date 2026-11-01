@@ -1,5 +1,5 @@
 import { Crumb } from "@/lib/shop/categories/tree";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "../../ui/breadcrumb";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "@/components/ui/breadcrumb";
 import { Fragment } from "react/jsx-runtime";
 import Link from "next/link";
 import { cn } from "cn";

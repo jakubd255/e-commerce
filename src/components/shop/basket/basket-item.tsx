@@ -4,6 +4,7 @@ import { formatOptions, formatPrice } from "@/lib/shop/products/format";
 import Link from "next/link";
 import DeleteBasketItemButton from "./delete-basket-item-button";
 import { CartItemExtended } from "@/db/schema/cart-items";
+import { DrawerClose } from "@/components/ui/drawer";
 
 interface Props {
     item: CartItemExtended;
@@ -23,9 +24,11 @@ export default function BasketItem({item}: Props) {
                     />
                 )}
                 <div className="flex flex-col gap-2">
-                    <Link href={`/product/${product.slug}`}>
-                        {product.name} {formatOptions(variant.options)}
-                    </Link>
+                    <DrawerClose asChild>
+                        <Link href={`/product/${product.slug}`}>
+                            {product.name} {formatOptions(variant.options)}
+                        </Link>
+                    </DrawerClose>
                     <span>
                         {item.quantity} × {formatPrice(variant.price)}
                     </span>

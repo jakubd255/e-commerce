@@ -1,17 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { countTotal } from "@/lib/shop/cart/total";
 import { formatPrice } from "@/lib/shop/products/format";
-import { User } from "lucia";
 import Link from "next/link";
 import BasketLoginHint from "./basket-login-hint";
 import { CartItemExtended } from "@/db/schema/cart-items";
 
 interface Props {
     items: CartItemExtended[];
-    user?: User | null;
 }
 
-export default function BasketCheckout({items, user}: Props) {
+export default function BasketCheckout({items}: Props) {
     return(
         <div className="flex flex-col gap-3 items-end">
             <div className="flex justify-between font-medium">
@@ -29,7 +27,7 @@ export default function BasketCheckout({items, user}: Props) {
                     </Link>
                 </Button>
             )}
-            <BasketLoginHint user={user}/>
+            <BasketLoginHint/>
         </div>
     );
 }

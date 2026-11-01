@@ -19,7 +19,7 @@ export default async function updateAddressAction(_: unknown, data: FormData) {
 
     const {id} = validationResult.data;
 
-    const address = await updateUserAddressAggregate(id, validationResult.data, user);
+    await updateUserAddressAggregate(id, validationResult.data, user);
 
     return redirect("/settings/shipping-billing");
 }
