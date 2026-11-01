@@ -9,9 +9,10 @@ import CategoryNavigation from "./shop/category-navigation";
 interface Props {
     showUser?: boolean;
     showCategories?: boolean;
+    showBasket?: boolean;
 }
 
-export default function Navbar({showUser=false, showCategories=false}: Props) {
+export default function Navbar({showUser=false, showCategories=false, showBasket=false}: Props) {
     return(
         <header className="w-full px-4 py-2 z-10 flex justify-between items-center border-b sticky top-0 backdrop-blur bg-background/90">
             <Link href="/">
@@ -24,7 +25,7 @@ export default function Navbar({showUser=false, showCategories=false}: Props) {
             )}
             <div className="flex gap-2">
                 <DarkModeToggle/>
-                <BasketDrawer/>
+                {showBasket && <BasketDrawer/>}
                 {showUser ? <NavbarUserDropdown/> : <NavbarLogInDropdown/>}
             </div>
         </header>
