@@ -1,6 +1,6 @@
 import { User } from "lucia";
 
-export const ROLES = ["USER", "ADMIN"] as const;
+export const ROLES = ["USER", "MANAGER", "ADMIN"] as const;
 
 export const PERMISSIONS = [
     "admin:access",
@@ -19,7 +19,9 @@ export const PERMISSIONS = [
     "category:delete",
     "product:create",
     "product:update",
-    "product:delete"
+    "product:delete",
+    "order:read:all",
+    "order:update"
 ] as const;
 
 export type Role = typeof ROLES[number];
@@ -27,6 +29,16 @@ export type Permission = typeof PERMISSIONS[number];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     USER: [],
+    MANAGER: [
+        "category:create",
+        "category:update",
+        "category:delete",
+        "product:create",
+        "product:update",
+        "product:delete",
+        "order:read:all",
+        "order:update"
+    ],
     ADMIN: [...PERMISSIONS]
 };
 

@@ -12,7 +12,7 @@ export default function TotalPrice({items}: Props) {
     return(
         <div className="flex justify-between">
             <span>
-                Total:
+                Subtotal:
             </span>
             <span>
                 {formatPrice(countTotal(items))}

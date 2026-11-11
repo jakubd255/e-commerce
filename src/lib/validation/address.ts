@@ -8,7 +8,7 @@ const COUNTRY_CODES = new Set(countryList.getCodes().map(c => c.toUpperCase()));
 
 const checkbox = z.preprocess(v => v === "on" || v === "true" || v === true, z.boolean());
 
-const addressBaseSchema = z.object({
+export const addressBaseSchema = z.object({
     firstName: z.string().min(2).max(100),
     lastName:  z.string().min(2).max(100),
     phone:  z.string().min(2).max(30),
@@ -19,9 +19,7 @@ const addressBaseSchema = z.object({
     country: z.string().trim().toUpperCase().refine(c => COUNTRY_CODES.has(c), "Invalid country"),
     postalCode: z.string().min(2).max(20),
     city: z.string().min(2).max(100),
-    region: z.string().max(100).optional().nullable(),
-    isDefaultBilling: checkbox,
-    isDefaultShipping: checkbox
+    region: z.string().max(100).optional().nullable()
 });
 
 type AddressBase = z.infer<typeof addressBaseSchema>;
@@ -43,11 +41,19 @@ const normalizeAddress = <T extends AddressBase>(data: T) => ({
 });
 
 export const addAddressSchema = addressBaseSchema
+    .extend({
+        isDefaultBilling: checkbox,
+        isDefaultShipping: checkbox
+    })
     .superRefine(validateAddress)
     .transform(normalizeAddress);
 
 export const updateAddressSchema = addressBaseSchema
-    .extend({id: z.string().min(10)})
+    .extend({
+        id: z.string().min(10),
+        isDefaultBilling: checkbox,
+        isDefaultShipping: checkbox
+    })
     .superRefine(validateAddress)
     .transform(normalizeAddress);
 

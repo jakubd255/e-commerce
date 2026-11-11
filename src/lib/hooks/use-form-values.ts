@@ -11,7 +11,14 @@ export const useFormValues = <T extends Record<string, string>>(initial: T) => {
         onValueChange: (value: string) => set(name, value)
     });
 
+    const bindValues = <K extends keyof T & string>(name: K) => ({
+        value: values[name],
+        onValueChange: (value: string) => set(name, value)
+    });
+
     const reset = () => setValues(initial);
 
-    return {values, bind, set, reset}
+    const replace = (next: T) => setValues(next);
+
+    return {values, bind, bindValues, set, reset, replace}
 }

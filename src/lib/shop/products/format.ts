@@ -16,3 +16,6 @@ export const formatOptions = (options: Record<string, string>) => {
     if(!opt) return null;
     return " - "+opt;
 }
+
+export const formatMoney = (amount: number, currency: string) =>
+    new Intl.NumberFormat("pl-PL", {style: "currency", currency}).format(amount / 100);

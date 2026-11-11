@@ -16,4 +16,14 @@ export const CONSTRAINTS = {
     cartItemsCartVariant: "cart_items_cart_variant_uq",
     cartItemsQuantityPositive: "cart_items_quantity_positive",
     cartItemsQuantityMax: "cart_items_quantity_max",
+
+    ordersNumber: "orders_number_unique",
+    ordersStripeSession: "orders_stripe_session_unique",
+    ordersAmountsNonneg: "orders_amounts_nonneg",
+    ordersTotalSum: "orders_total_sum",
+    orderItemsVariantFk: "order_items_variant_fk",
+    orderItemsQuantityPositive: "order_items_quantity_positive",
+    orderItemsPriceNonneg: "order_items_price_nonneg",
+    ordersShippingUnavailable: "orders_shipping_unavailable",
+    ordersCartEmpty: "orders_cart_empty",
 } as const;

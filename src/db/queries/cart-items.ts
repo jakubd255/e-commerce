@@ -73,6 +73,13 @@ export const deleteCartItemById = async (cartId: string, itemId: string, exec: E
         .returning());
 }
 
+export const deleteCartItemsByCartId = async (cartId: string, exec: Executor = db) => {
+    return await exec
+        .delete(cartItems)
+        .where(eq(cartItems.cartId, cartId))
+        .returning();
+}
+
 export const updateCartItemQuantityOrDelete = async (cartId: string, itemId: string, quantity: number, exec: Executor = db) => {
     if(quantity === 0) {
         return await deleteCartItemById(cartId, itemId, exec);

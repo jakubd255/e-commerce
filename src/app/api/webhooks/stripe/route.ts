@@ -1,0 +1,41 @@
+import { stripe } from "@/lib/shop/checkout/payments/providers/stripe";
+import { cancelOrder, markOrderPaid } from "@/lib/shop/orders/service";
+import Stripe from "stripe";
+
+export async function POST(req: Request) {
+    const body = await req.text();
+    const signature = req.headers.get("stripe-signature");
+    if(!signature) return new Response("Missing signature", {status: 400});
+
+    let event: Stripe.Event;
+    try {
+        event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+    } 
+    catch {
+        return new Response("Invalid signature", {status: 400});
+    }
+
+    switch(event.type) {
+        case "checkout.session.completed":
+        case "checkout.session.async_payment_succeeded": {
+            const session = event.data.object as Stripe.Checkout.Session;
+            const orderId = session.metadata?.orderId;
+            console.log({orderId});
+            if(orderId && session.payment_status === "paid") {
+                await markOrderPaid(orderId);
+            }
+            break;
+        }
+        case "checkout.session.async_payment_failed":
+        case "checkout.session.expired": {
+            const session = event.data.object as Stripe.Checkout.Session;
+            const orderId = session.metadata?.orderId;
+            if(orderId) {
+                await cancelOrder(orderId, {sessionId: session.id}, "expired");
+            }
+            break;
+        }
+    }
+
+    return new Response(null, {status: 200});
+}

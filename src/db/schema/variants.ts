@@ -2,6 +2,7 @@ import { check, index, integer, jsonb, pgTable, text, timestamp, unique, uniqueI
 import { products } from "./products";
 import { relations, sql } from "drizzle-orm";
 import { CONSTRAINTS } from "../utils/errors/constraints";
+import { orderItems } from "./order-items";
 
 export const productVariants = pgTable("product_variants", {
     id: text().primaryKey().notNull(),
@@ -31,9 +32,10 @@ export type VariantInput = {
     sku: string | null;
 }
 
-export const productVariantsRelations = relations(productVariants, ({one}) => ({
+export const productVariantsRelations = relations(productVariants, ({one, many}) => ({
     product: one(products, {
         fields: [productVariants.productId],
         references: [products.id]
-    })
+    }),
+    orderItems: many(orderItems)
 }));

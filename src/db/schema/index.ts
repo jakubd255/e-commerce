@@ -10,6 +10,8 @@ import * as carts from "./carts";
 import * as cartItems from "./cart-items";
 import * as priceHistory from "./price-history";
 import * as addresses from "./addresses";
+import * as orders from "./orders";
+import * as orderItems from "./order-items";
 
 export {users} from "./users";
 export {sessions} from "./sessions";
@@ -23,6 +25,8 @@ export {carts} from "./carts";
 export {cartItems} from "./cart-items";
 export {priceHistory} from "./price-history";
 export {addresses} from "./addresses";
+export {orders} from "./orders";
+export {orderItems} from "./order-items";
 
 const schema = {
     ...users, 
@@ -36,7 +40,9 @@ const schema = {
     ...carts,
     ...cartItems,
     ...priceHistory,
-    ...addresses
+    ...addresses,
+    ...orders,
+    ...orderItems
 }
 
 export default schema;

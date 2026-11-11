@@ -41,7 +41,7 @@ export default function BasketDrawer() {
                         </DrawerClose>
                         <DrawerClose asChild>
                             <Button asChild>
-                                <Link href="/basket">
+                                <Link href="/checkout">
                                     Checkout
                                 </Link>
                             </Button>

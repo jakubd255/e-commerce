@@ -29,7 +29,7 @@ export type AddressWithDefaults = Address & {
 }
 
 export const addressesRelations = relations(addresses, ({one}) => ({
-    product: one(users, {
+    user: one(users, {
         fields: [addresses.userId],
         references: [users.id]
     })

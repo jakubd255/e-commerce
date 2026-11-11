@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, LogOut, ShieldAlert, UserCog, UserIcon } from "lucide-react";
+import { LogIn, LogOut, Package, ShieldAlert, UserCog, UserIcon } from "lucide-react";
 import logOutAction from "@/actions/auth/log-out";
 import { hasPermission } from "@/lib/auth/permissions";
 import ActionsMenu from "./kit/actions-menu";
@@ -31,6 +31,11 @@ export default function NavbarUserDropdown() {
                     label: "Account settings", 
                     icon: UserCog, 
                     href: "/settings/profile"
+                },
+                {
+                    label: "My orders",
+                    icon: Package,
+                    href: "/orders"
                 },
                 {
                     label: "Admin dashboard", 

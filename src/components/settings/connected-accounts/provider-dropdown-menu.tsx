@@ -26,7 +26,6 @@ export default function ProviderDropdownMenu({provider, disabled=false}: Props) 
     return(
         <ActionsMenu 
             trigger={<Ellipsis className="w-4 h-4"/>} 
-            triggerVariant="default"
             entries={[
                 {
                     label: "Disconnect",

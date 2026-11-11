@@ -1,5 +1,5 @@
 import { productVariants } from "../schema";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { Executor, first, newId, Tx } from "../utils/helpers";
 import db from "@/db";
 import { VariantCreate, VariantInput, VariantUpdate } from "../schema/variants";
@@ -41,6 +41,14 @@ export const updateVariant = async (id: string, data: VariantUpdate, exec: Execu
         .update(productVariants)
         .set(data)
         .where(eq(productVariants.id, id))
+        .returning());
+}
+
+export const restockVariant = async (variantId: string, quantity: number, exec: Executor = db) => {
+    return first(await exec
+        .update(productVariants)
+        .set({stock: sql`${productVariants.stock} + ${quantity}`})
+        .where(eq(productVariants.id, variantId))
         .returning());
 }
 
