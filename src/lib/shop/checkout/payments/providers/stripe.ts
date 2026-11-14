@@ -1,13 +1,27 @@
 import Stripe from "stripe";
 import type { PaymentProvider } from "./types";
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+let stripeInstance: Stripe | undefined;
+
+export const getStripe = (): Stripe => {
+    if(!stripeInstance) {
+        const secretKey = process.env.STRIPE_SECRET_KEY;
+
+        if(!secretKey) {
+            throw new Error("Missing STRIPE_SECRET_KEY environment variable");
+        }
+
+        stripeInstance = new Stripe(secretKey);
+    }
+
+    return stripeInstance;
+}
 
 type AllowedTypes = Stripe.Checkout.SessionCreateParams["allowed_payment_method_types"];
 
 export const stripeProvider: PaymentProvider = {
     async createPayment({order, method, successUrl, cancelUrl}) {
-        const session = await stripe.checkout.sessions.create({
+        const session = await getStripe().checkout.sessions.create({
             mode: "payment",
             allowed_payment_method_types: method.providerMethodTypes as AllowedTypes,
             line_items: [{

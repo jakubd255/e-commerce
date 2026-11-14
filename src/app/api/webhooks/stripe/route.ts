@@ -1,4 +1,4 @@
-import { stripe } from "@/lib/shop/checkout/payments/providers/stripe";
+import { getStripe } from "@/lib/shop/checkout/payments/providers/stripe";
 import { cancelOrder, markOrderPaid } from "@/lib/shop/orders/service";
 import Stripe from "stripe";
 
@@ -9,7 +9,7 @@ export async function POST(req: Request) {
 
     let event: Stripe.Event;
     try {
-        event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+        event = getStripe().webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
     } 
     catch {
         return new Response("Invalid signature", {status: 400});

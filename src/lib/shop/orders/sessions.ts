@@ -1,12 +1,12 @@
 import { Order } from "@/db/schema/orders";
 import { PaymentMethod } from "../checkout/payments/types";
-import { stripe } from "../checkout/payments/providers/stripe";
 import { absoluteUrl, checkoutSuccessUrl, orderUrl } from "./sign";
+import { getStripe } from "../checkout/payments/providers/stripe";
+import Stripe from "stripe";
 
-type AllowedTypes = NonNullable<Parameters<typeof stripe.checkout.sessions.create>[0]>["allowed_payment_method_types"];
-
+type AllowedTypes = Stripe.Checkout.SessionCreateParams["allowed_payment_method_types"];
 export const createOrderCheckoutSession = (order: Order, payment: PaymentMethod, ttlMs: number) =>
-    stripe.checkout.sessions.create({
+    getStripe().checkout.sessions.create({
         mode: "payment",
         customer_email: order.email,
         client_reference_id: order.id,
