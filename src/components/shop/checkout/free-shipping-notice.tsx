@@ -13,12 +13,12 @@ export default function FreeShippingNotice({subtotal}: {subtotal: number}) {
                     ? "You've got free shipping!"
                     : `Add ${formatPrice(missing)} more to get free shipping`}
             </p>
-            {/*<div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
                     className="h-full rounded-full bg-primary transition-all"
                     style={{width: `${progress}%`}}
                 />
-            </div>*/}
+            </div>
         </div>
     );
 }

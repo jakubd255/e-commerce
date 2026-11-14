@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ChartBarStacked, Home, LinkIcon, Logs, ScanBarcode, Users } from "lucide-react";
+import { ChartBarStacked, Home, LinkIcon, Logs, Package, ScanBarcode, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -39,6 +39,11 @@ export default function AdminNavigation() {
             label: "Products",
             path: "/admin/products",
             icon: ScanBarcode
+        },
+        {
+            label: "Orders",
+            path: "/admin/orders",
+            icon: Package
         }
     ];
 

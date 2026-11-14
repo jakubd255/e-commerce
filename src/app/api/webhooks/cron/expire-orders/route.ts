@@ -1,5 +1,5 @@
 import { getExpiredPendingOrderIds } from "@/db/queries/orders";
-import { cancelOrder } from "@/lib/shop/orders/service";
+import { cancelOrderIfExpired } from "@/lib/shop/orders/service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 
     for(const id of ids) {
         try {
-            if(await cancelOrder(id, {expiredOnly: true}, "expired")) cancelled++;
+            if(await cancelOrderIfExpired(id)) cancelled++;
         }
         catch(e) {
             failed++;

@@ -12,14 +12,14 @@ export const addressBaseSchema = z.object({
     firstName: z.string().min(2).max(100),
     lastName:  z.string().min(2).max(100),
     phone:  z.string().min(2).max(30),
-    companyName: z.string().max(255).optional().nullable(),
-    taxId: z.string().max(100).optional().nullable(),
+    companyName: z.string().max(255).default(""),
+    taxId: z.string().max(100).default(""),
     street: z.string().min(2).max(255),
-    addressLine2: z.string().max(30).optional().nullable(),
+    addressLine2: z.string().max(30).default(""),
     country: z.string().trim().toUpperCase().refine(c => COUNTRY_CODES.has(c), "Invalid country"),
     postalCode: z.string().min(2).max(20),
     city: z.string().min(2).max(100),
-    region: z.string().max(100).optional().nullable()
+    region: z.string().max(100).default("")
 });
 
 type AddressBase = z.infer<typeof addressBaseSchema>;

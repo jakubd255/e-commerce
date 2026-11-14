@@ -1,6 +1,7 @@
 import { Order } from "@/db/schema/orders";
 import { PaymentMethod } from "../checkout/payments/types";
 import { stripe } from "../checkout/payments/providers/stripe";
+import { absoluteUrl, checkoutSuccessUrl, orderUrl } from "./sign";
 
 type AllowedTypes = NonNullable<Parameters<typeof stripe.checkout.sessions.create>[0]>["allowed_payment_method_types"];
 
@@ -22,8 +23,8 @@ export const createOrderCheckoutSession = (order: Order, payment: PaymentMethod,
                 product_data: {name: `Order #${order.number}`}
             }
         }],
-        success_url: `${process.env.APP_URL}/checkout/success?order_id=${order.id}`, //TODO: Redirecting for unlogged - with token
-        cancel_url: `${process.env.APP_URL}/orders/${order.id}`
+        success_url: absoluteUrl(checkoutSuccessUrl(order.id)),
+        cancel_url: absoluteUrl(orderUrl(order.id))
     }, {
         idempotencyKey: `checkout-${order.id}-${payment.id}`
     });

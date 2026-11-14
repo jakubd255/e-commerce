@@ -4,15 +4,15 @@ export type AddressValues = {
     firstName: string;
     lastName: string;
     phone: string;
-    companyName?: string | null;
-    taxId?: string | null;
+    companyName: string;
+    taxId: string;
     street: string;
-    addressLine2?: string | null;
+    addressLine2: string;
     country: string;
     postalCode: string;
     city: string;
-    region?: string | null;
-};
+    region: string;
+}
 
 export const EMPTY_ADDRESS: AddressValues = {
     firstName: "",
@@ -26,7 +26,7 @@ export const EMPTY_ADDRESS: AddressValues = {
     postalCode: "",
     city: "",
     region: ""
-};
+}
 
 export const addressToValues = (a: Address): AddressValues => ({
     firstName: a.firstName,

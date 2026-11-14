@@ -20,7 +20,7 @@ export const PERMISSIONS = [
     "product:create",
     "product:update",
     "product:delete",
-    "order:read:all",
+    "order:read",
     "order:update"
 ] as const;
 
@@ -36,7 +36,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
         "product:create",
         "product:update",
         "product:delete",
-        "order:read:all",
+        "order:read",
         "order:update"
     ],
     ADMIN: [...PERMISSIONS]

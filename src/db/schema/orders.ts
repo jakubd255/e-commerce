@@ -4,8 +4,8 @@ import { AddressValues } from "@/lib/shop/address/values";
 import { CONSTRAINTS } from "../utils/errors/constraints";
 import { relations, sql } from "drizzle-orm";
 import { OrderItem, orderItems } from "./order-items";
+import { ORDER_STATUSES } from "@/lib/shop/orders/status";
 
-export const ORDER_STATUSES = ["PENDING_PAYMENT", "PLACED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 export const BUYER_TYPES = ["PRIVATE", "COMPANY"] as const;
 
 export const orders = pgTable("orders", {
@@ -38,7 +38,6 @@ export const orders = pgTable("orders", {
     check(CONSTRAINTS.ordersTotalSum, sql`${t.total} = ${t.subtotal} + ${t.shippingPrice}`)
 ]);
 
-export type OrderStatus = typeof ORDER_STATUSES[number];
 export type BuyerType = typeof BUYER_TYPES[number];
 
 export type Order = typeof orders.$inferSelect;

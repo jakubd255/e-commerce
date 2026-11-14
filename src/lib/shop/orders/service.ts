@@ -1,12 +1,13 @@
 import { 
-    CancelOptions, cancelOrderAggregate, createOrderAggregate, 
-    getOrderById, getOrdersByEmail, getOrdersByUserId, 
-    markOrderPaid as markOrderPaidQuery, updateOrder 
-} from "@/db/queries/orders"
-import { PlaceOrderData } from "./lines"
+    createOrderAggregate, getOrderById, getOrdersByEmail, 
+    getOrdersByUserId, TransitionOptions, transitionOrderAggregate
+} from "@/db/queries/orders";
+import { PlaceOrderData } from "./lines";
 import { sendOrderCancelled, sendOrderPaid, sendOrderPlaced, sendOrderShipped } from "@/lib/email";
 import { verifyOrderToken } from "./sign";
 import { User } from "lucia";
+import { OrderStatus } from "./status";
+import { OrderExtended } from "@/db/schema/orders";
 
 export const placeOrder = async (data: PlaceOrderData, cartId: string) => {
     const order = await createOrderAggregate(data, cartId);
@@ -33,46 +34,39 @@ export const getGuestOrders = async (email: string) => {
     return await getOrdersByEmail(email);
 }
 
-export const markOrderPaid = async (id: string) => {
-    const updated = await markOrderPaidQuery(id);
-    if(!updated) return null;
+export type CancelReason = "expired" | "cancelled" | "payment_failed";
+type ChangeOptions = TransitionOptions & {reason?: CancelReason};
 
-    const order = await getOrderById(id);
+const NOTIFIERS: Partial<Record<OrderStatus, (o: OrderExtended, reason?: CancelReason) => Promise<unknown>>> = {
+    PAID: sendOrderPaid,
+    SHIPPED: sendOrderShipped,
+    CANCELLED: (o, reason) => sendOrderCancelled(o, reason ?? "cancelled")
+}
+
+export const changeOrderStatus = async (id: string, to: OrderStatus, {reason, ...opts}: ChangeOptions = {}) => {
+    const order = await transitionOrderAggregate(id, to, opts);
     if(!order) return null;
 
-    await sendOrderPaid(order);
-    return updated;
+    try {
+        await NOTIFIERS[to]?.(order, reason);
+    }
+    catch(e) {
+        console.error("Order notification failed", id, to, e);
+    }
+    return order;
 }
 
-export const markOrderShipped = async (id: string) => {
-    const order = await getOrderById(id);
-    if(!order || order.status !== "PAID") return null;
+export const markOrderPaid = (id: string, sessionId?: string) =>
+    changeOrderStatus(id, "PAID", {sessionId});
 
-    const updated = await updateOrder({status: "SHIPPED"}, id);
-    if(!updated) return null;
+export const markOrderShipped = (id: string) =>
+    changeOrderStatus(id, "SHIPPED", {actor: "admin"});
 
-    await sendOrderShipped({...order, ...updated});
-    return updated;
-}
+export const markOrderDelivered = (id: string) =>
+    changeOrderStatus(id, "DELIVERED", {actor: "admin"});
 
-export const markOrderDelivered = async (id: string) => {
-    const order = await getOrderById(id);
-    if(!order || order.status !== "SHIPPED") return null;
+export const cancelOrder = (id: string, reason: CancelReason, opts: Omit<ChangeOptions, "reason"> = {}) =>
+    changeOrderStatus(id, "CANCELLED", {...opts, reason});
 
-    return await updateOrder({status: "DELIVERED"}, id) ?? null;
-}
-
-export const cancelOrder = async (id: string, opts: CancelOptions = {}, reason: "expired" | "cancelled" = "cancelled") => {
-    const cancelled = await cancelOrderAggregate(id, opts);
-    if(!cancelled) return null;
-
-    const order = await getOrderById(id);
-    if(!order) return null;
-
-    await sendOrderCancelled(order, reason);
-    return cancelled;
-}
-
-export const cancelOrderIfExpired = async (id: string) => {
-    return await cancelOrder(id, {expiredOnly: true}, "expired");
-}
+export const cancelOrderIfExpired = (id: string) =>
+    cancelOrder(id, "expired", {expiredOnly: true});

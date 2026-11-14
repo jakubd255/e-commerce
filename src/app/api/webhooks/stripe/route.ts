@@ -20,9 +20,8 @@ export async function POST(req: Request) {
         case "checkout.session.async_payment_succeeded": {
             const session = event.data.object as Stripe.Checkout.Session;
             const orderId = session.metadata?.orderId;
-            console.log({orderId});
             if(orderId && session.payment_status === "paid") {
-                await markOrderPaid(orderId);
+                await markOrderPaid(orderId, session.id);
             }
             break;
         }
@@ -31,7 +30,8 @@ export async function POST(req: Request) {
             const session = event.data.object as Stripe.Checkout.Session;
             const orderId = session.metadata?.orderId;
             if(orderId) {
-                await cancelOrder(orderId, {sessionId: session.id}, "expired");
+                const reason = event.type === "checkout.session.expired" ? "expired" : "payment_failed";
+                await cancelOrder(orderId, reason, {sessionId: session.id});
             }
             break;
         }

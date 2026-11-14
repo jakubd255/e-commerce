@@ -1,0 +1,33 @@
+import OrderCard from "@/components/shop/orders/order-card";
+import { requireAuth } from "@/lib/auth/session";
+import { getUserOrders } from "@/lib/shop/orders/service";
+import Link from "next/link";
+
+export default async function OrderPage() {
+    const {user} = await requireAuth();
+    const orders = await getUserOrders(user.id);
+
+    return(
+        <div className="flex flex-col gap-3 items-center w-full max-w-200">
+            <h1 className="text-4xl font-bold">
+                My orders
+            </h1>
+            {orders.length === 0 ? (
+                <div className="flex flex-col items-start gap-2">
+                    <p className="text-muted-foreground">
+                        You haven't placed any orders yet.
+                    </p>
+                    <Link href="/" className="font-bold text-primary hover:underline">
+                        Browse products
+                    </Link>
+                </div>
+            ) : (
+                <div className="flex flex-col gap-3 w-full">
+                    {orders.map(order => (
+                        <OrderCard order={order} key={order.id} />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
