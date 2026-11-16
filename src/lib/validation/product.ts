@@ -1,66 +1,77 @@
 import z from "zod";
 import { jsonField } from "./json-field";
 import { generateSlug } from "@/lib/shop/products/slug";
+import { checkbox, id, money, nullableText, slug, text } from "./shared";
 
-const slugRegex = /^([a-z0-9]+(?:-[a-z0-9]+)*)?$/;
-
-const money = z.string().trim()
-    .regex(/^\d{1,7}([.,]\d{1,2})?$/, "Enter a price like 49.99")
-    .transform(v => Math.round(parseFloat(v.replace(",", ".")) * 100));
+const stock = z.string()
+    .trim()
+    .regex(/^\d{1,6}$/, "Whole number, 0 or more")
+    .transform(Number);
 
 const variantSchema = z.object({
-    options: z.record(z.string(), z.string().trim().min(1)),
+    options: z.record(z.string(), text(1, 100)),
     price: money,
-    stock: z.string().trim().regex(/^\d{1,6}$/, "Whole number, 0 or more").transform(Number),
-    sku: z.string().trim().transform(v => v || null)
+    stock,
+    sku: nullableText(100)
 });
 
-const productBaseSchema = z.object({
-    name: z.string().trim().min(2).max(200),
-    slug: z.string().trim().min(2).max(200).regex(slugRegex, "Only lowercase letters, digits and dashes"),
-    categoryId: z.string().min(10),
-    description: z.string().trim().max(5000),
-    active: z.string().optional().transform(v => v === "on"),
-    variants: jsonField(z.array(variantSchema).min(1, "Add at least one variant").max(100))
+const variants = jsonField(z.array(variantSchema).min(1, "Add at least one variant").max(100));
+const description = z.string().trim().max(5000);
+
+const productFields = z.object({
+    name: text(2, 200),
+    slug: slug(),
+    categoryId: id,
+    description,
+    active: checkbox,
+    variants
 });
 
-const transformProduct = (d: z.output<typeof productBaseSchema>) => ({
-    ...d,
-    slug: d.slug || generateSlug(d.name),
-    optionNames: Object.keys(d.variants[0].options)
-});
+type Fields = z.output<typeof productFields>;
 
-const refineProduct = (d: ReturnType<typeof transformProduct>, ctx: z.RefinementCtx) => {
-    if(!d.slug) ctx.addIssue({code: "custom", path: ["slug"], message: "Enter a slug"});
+const checkProduct = (p: Fields, ctx: z.RefinementCtx) => {
+    if(!p.slug && !generateSlug(p.name)) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["slug"],
+            message: "Enter a slug"
+        });
+    }
 
+    const names = Object.keys(p.variants[0].options);
     const seen = new Set<string>();
-    d.variants.forEach((v, i) => {
-        const sameKeys = Object.keys(v.options).length === d.optionNames.length && d.optionNames.every(n => n in v.options);
-        const key = d.optionNames.map(n => v.options[n]?.toLowerCase()).join("\u0000");
 
-        if(!sameKeys) {
-            ctx.addIssue({code: "custom", path: ["variants", i], message: "Options do not match"});
+    p.variants.forEach((v, i) => {
+        const fail = (message: string) =>
+            ctx.addIssue({
+                code: "custom", 
+                path: ["variants", i], 
+                message
+            });
+
+        const keys = Object.keys(v.options);
+        if(keys.length !== names.length || !names.every(n => n in v.options)) {
+            return fail("Options do not match");
         }
-        else if(seen.has(key)) {
-            ctx.addIssue({code: "custom", path: ["variants", i], message: "Duplicate combination"});
-        }
-        seen.add(key);
+
+        const combination = names.map(n => v.options[n].toLowerCase()).join("\u0000");
+        if(seen.has(combination)) return fail("Duplicate combination");
+        seen.add(combination);
     });
-};
+}
 
-export const addProductSchema = productBaseSchema
-    .transform(transformProduct)
-    .superRefine(refineProduct);
+const withDerived = <T extends Fields>(p: T) => ({
+    ...p,
+    slug: p.slug || generateSlug(p.name),
+    optionNames: Object.keys(p.variants[0].options)
+});
 
-export const updateProductSchema = productBaseSchema
-    .extend({
-        id: z.string().min(10)
-    })
-    .transform(d => ({
-        ...d,
-        slug: d.slug || generateSlug(d.name),
-        optionNames: Object.keys(d.variants[0].options),
-    }))
-    .superRefine(refineProduct);
+export const addProductSchema = productFields
+    .superRefine(checkProduct)
+    .transform(withDerived);
+
+export const updateProductSchema = productFields.extend({id})
+    .superRefine(checkProduct)
+    .transform(withDerived);
 
 export type ProductInput = z.infer<typeof addProductSchema>;

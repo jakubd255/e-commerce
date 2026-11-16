@@ -46,13 +46,6 @@ export const getOAuthAccountsByUserId = async (userId: string, exec: Executor = 
     });
 }
 
-export const deleteOAuthAccountById = async (id: string, exec: Executor = db) => {
-    return first(await exec
-        .delete(accounts)
-        .where(eq(accounts.id, id))
-        .returning());
-}
-
 export const getOAuthAccountsAdmin = async (params: ReturnType<typeof parseAccountsParams>) => {
     const where = buildAccountSearchWhere(params);
 
@@ -67,4 +60,11 @@ export const getOAuthAccountsAdmin = async (params: ReturnType<typeof parseAccou
         countTableRows(db, accounts, where)
     ]);
     return {rows, total};    
+}
+
+export const deleteOAuthAccountById = async (id: string, exec: Executor = db) => {
+    return first(await exec
+        .delete(accounts)
+        .where(eq(accounts.id, id))
+        .returning());
 }

@@ -1,56 +1,43 @@
 import z from "zod";
+import { email, id, password, passwordsMatch, text } from "./shared";
 
 export const loginSchema = z.object({
-    email: z.string().email(),
-    password: z.string().min(8),
+    email,
+    password,
     redirectTo: z.string().optional().nullable()
 });
 
 export const registerSchema = z.object({
-    name: z.string().min(2).max(32),
-    email: z.string().email(),
-    password: z.string().min(8),
-    confirmPassword: z.string().min(8)
+    name: text(2, 32),
+    email,
+    password,
+    confirmPassword: password
 })
-.refine(data => data.password === data.confirmPassword, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"]
-});
+.superRefine(passwordsMatch("password", "confirmPassword"));
 
 export const passwordSchema = z.object({
-    password: z.string().min(8),
-    confirmPassword: z.string().min(8)
+    password,
+    confirmPassword: password
 })
-.refine(data => {return data.password === data.confirmPassword}, {
-    message: "Passwords don't match",
-    path: ["confirmPassword"]
-});
+.superRefine(passwordsMatch("password", "confirmPassword"));
 
 export const resetPasswordSchema = z.object({
     code: z.string().min(8),
-    newPassword: z.string().min(8),
-    confirmNewPassword: z.string().min(8)
+    newPassword: password,
+    confirmNewPassword: password
 })
-.refine(data => data.newPassword === data.confirmNewPassword, {
-    message: "Passwords don't match",
-    path: ["confirmNewPassword"]
-});
+.superRefine(passwordsMatch("newPassword", "confirmNewPassword"));
 
 export const updatePasswordSchema = z.object({
-    currentPassword: z.string().min(8),
-    newPassword: z.string().min(8),
-    confirmNewPassword: z.string().min(8)
+    currentPassword: password,
+    newPassword: password,
+    confirmNewPassword: password
 })
-.refine(data => data.newPassword === data.confirmNewPassword, {
-    message: "Passwords don't match",
-    path: ["confirmNewPassword"]
-});
+.superRefine(passwordsMatch("newPassword", "confirmNewPassword"));
 
-export const updateEmailSchema = z.object({
-    email: z.email()
-});
+export const updateEmailSchema = z.object({email});
 
 export const verifyEmailSchema = z.object({
-    userId: z.string(),
+    userId: id,
     code: z.string().length(8)
 });

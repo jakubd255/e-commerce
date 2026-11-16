@@ -1,54 +1,50 @@
 import z from "zod";
 import { jsonField } from "./json-field";
-import { addressBaseSchema } from "./address";
+import { addressSchema } from "./address";
+import { checkbox, email } from "./shared";
 
-const checkbox = z.string().optional().transform(v => v === "on" || v === "true");
+const buyerType = z.enum(["PRIVATE", "COMPANY"]);
+const methodId = z.string().min(1).max(100);
+const billing = jsonField(addressSchema);
+const shipping = jsonField(addressSchema);
+const orderNotes = z.string().max(255).optional();
 
 export const checkoutSchema = z.object({
-    email: z.string().trim().toLowerCase().email("Invalid e-mail").max(255),
-    buyerType: z.enum(["PRIVATE", "COMPANY"]),
-    billing: jsonField(addressBaseSchema),
+    email,
+    buyerType,
+    billing,
     shipToDifferentAddress: checkbox,
-    shipping: jsonField(addressBaseSchema).optional(),
-    shippingMethodId: z.string().max(255),
-    paymentMethodId: z.string().max(255),
-    orderNotes: z.string().max(255).optional()
-}).superRefine((data, ctx) => {
-    if(data.buyerType === "COMPANY") {
-        if(!data.billing.companyName) {
-            ctx.addIssue({code: "custom", path: ["billing", "companyName"], message: "Required"});
-        }
-        if(!data.billing.taxId) {
-            ctx.addIssue({code: "custom", path: ["billing", "taxId"], message: "Required"});
-        }
-    }
-    if(data.shipToDifferentAddress && !data.shipping) {
-        ctx.addIssue({code: "custom", path: ["shipping"], message: "Required"});
-    }
-}).transform(({email, buyerType, billing, shipToDifferentAddress, shipping, orderNotes, shippingMethodId, paymentMethodId}) => {
-    const cleanBilling = buyerType === "COMPANY" ? billing: {...billing, companyName: "", taxId: ""};
+    shipping: shipping.optional(),
+    shippingMethodId: methodId,
+    paymentMethodId: methodId,
+    orderNotes
+}).superRefine((d, ctx) => {
+    const required = (path: string[]) =>
+        ctx.addIssue({code: "custom", path, message: "Required"});
 
-    return {
-        email,
-        buyerType,
-        billing: cleanBilling,
-        shipping: shipToDifferentAddress && shipping ? {...shipping, taxId: ""} : cleanBilling,
-        orderNotes,
-        shippingMethodId,
-        paymentMethodId
+    if(d.buyerType === "COMPANY") {
+        if(!d.billing.companyName) required(["billing", "companyName"]);
+        if(!d.billing.taxId) required(["billing", "taxId"]);
     }
+    if(d.shipToDifferentAddress && !d.shipping) required(["shipping"]);
+}).transform(({buyerType, billing, shipToDifferentAddress, shipping, ...rest}) => {
+    const finalBilling = buyerType === "COMPANY"
+        ? billing
+        : {...billing, companyName: "", taxId: ""};
+
+    const finalShipping = shipToDifferentAddress && shipping
+        ? {...shipping, taxId: ""}
+        : finalBilling;
+
+    return {...rest, buyerType, billing: finalBilling, shipping: finalShipping};
 });
 
 export type FieldErrors = Record<string, string[] | undefined>;
 
 export const scopeErrors = (errors: FieldErrors | undefined, prefix: string): FieldErrors => {
     const result: FieldErrors = {};
-    if(!errors) return result;
-
-    for(const [key, value] of Object.entries(errors)) {
-        if(key.startsWith(`${prefix}.`)) {
-            result[key.slice(prefix.length + 1)] = value;
-        }
+    for(const [key, value] of Object.entries(errors ?? {})) {
+        if(key.startsWith(`${prefix}.`)) result[key.slice(prefix.length + 1)] = value;
     }
     return result;
-};
+}

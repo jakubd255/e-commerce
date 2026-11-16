@@ -1,7 +1,8 @@
 import z from "zod";
+import { text } from "./shared";
 
 export const addCategorySchema = z.object({
-    name: z.string().min(2).max(32),
-    slug: z.string().min(2).max(32),
+    name: text(2, 32),
+    slug: text(2, 32),
     parentId: z.string().optional().nullable()
 });

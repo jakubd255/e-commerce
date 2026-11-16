@@ -1,6 +1,7 @@
 import z from "zod";
+import { id, text } from "./shared";
 
 export const updateProfileSchema = z.object({
-    id: z.string().min(10),
-    name: z.string().min(2).max(32)
+    id,
+    name: text(2, 32)
 });

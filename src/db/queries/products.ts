@@ -53,6 +53,21 @@ export const getProductBySlug = async (slug: string, exec: Executor = db) => {
     return withSummary(product);
 }
 
+export const getProducts = async (params: ReturnType<typeof parseProductParams>, scope: "public" | "all" = "public") => {
+    const where = and(buildProductSearchWhere(params), scope === "public" ? eq(products.active, true) : undefined);
+
+    const rows = await db.query.products.findMany({
+        with: productWith,
+        where: where,
+        ...pageOf(params),
+        orderBy: getProductOrderBy(params.sortField, params.sortOrder),
+    });
+
+    const total = await countTableRows(db, products, where);
+    
+    return {rows: rows.map(withSummary), total};
+}
+
 export const updateProduct = async (id: string, data: ProductUpdate, exec: Executor = db) => {
     return first(await exec
         .update(products)
@@ -82,19 +97,4 @@ export const deleteProductById = async (id: string, exec: Executor = db) => {
         .delete(products)
         .where(eq(products.id, id))
         .returning());
-}
-
-export const getProducts = async (params: ReturnType<typeof parseProductParams>, scope: "public" | "all" = "public") => {
-    const where = and(buildProductSearchWhere(params), scope === "public" ? eq(products.active, true) : undefined);
-
-    const rows = await db.query.products.findMany({
-        with: productWith,
-        where: where,
-        ...pageOf(params),
-        orderBy: getProductOrderBy(params.sortField, params.sortOrder),
-    });
-
-    const total = await countTableRows(db, products, where);
-    
-    return {rows: rows.map(withSummary), total};
 }

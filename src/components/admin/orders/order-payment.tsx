@@ -4,27 +4,15 @@ import { getRefundSummary } from "@/lib/shop/orders/refund";
 import { Badge } from "@/components/ui/badge";
 import { formatDateTimeShort } from "@/lib/utils/date-format";
 import RefundOrderButton from "./refund-order-button";
-
-interface Props {
-    order: Order;
-}
+import Link from "next/link";
 
 const STRIPE_DASHBOARD = "https://dashboard.stripe.com";
 
 const stripePaymentUrl = (paymentIntentId: string) =>
     `${STRIPE_DASHBOARD}${process.env.NODE_ENV === "production" ? "" : "/test"}/payments/${paymentIntentId}`;
 
-function Row({label, children}: {label: string; children: React.ReactNode}) {
-    return(
-        <>
-            <span className="text-muted-foreground">
-                {label}
-            </span>
-            <span>
-                {children}
-            </span>
-        </>
-    );
+interface Props {
+    order: Order;
 }
 
 export default function OrderPayment({order}: Props) {
@@ -32,74 +20,97 @@ export default function OrderPayment({order}: Props) {
 
     return(
         <div className="flex flex-col gap-4">
-            <div className="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">
-                <Row label="Payment">
-                    {order.paidAt
-                        ? <Badge variant="default">Paid</Badge>
-                        : <Badge variant="outline">Not paid</Badge>}
-                </Row>
-                <Row label="Paid at">
-                    {order.paidAt ? formatDateTimeShort(order.paidAt) : "-"}
-                </Row>
-                <Row label="Stripe payment">
-                    {order.paymentIntentId ? (
-                        <a
+            <div className="flex flex-col gap-1 text-sm w-full sm:w-96">
+                <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">
+                        Payment
+                    </span>
+                    <Badge variant={order.paidAt ? "default" : "outline"}>
+                        {order.paidAt ? "Paid" : "Not paid"}
+                    </Badge>
+                </div>
+                {order.paidAt && (
+                    <div className="flex justify-between gap-4">
+                        <span className="text-muted-foreground">
+                            Paid at
+                        </span>
+                        <span>
+                            {formatDateTimeShort(order.paidAt)}
+                        </span>
+                    </div>
+                )}
+                {order.paymentIntentId && (
+                    <div className="flex justify-between gap-4">
+                        <span className="text-muted-foreground">
+                            Stripe payment
+                        </span>
+                        <Link
                             href={stripePaymentUrl(order.paymentIntentId)}
                             target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-primary hover:underline break-all"
+                            className="font-mono text-primary hover:underline break-all text-right"
                         >
                             {order.paymentIntentId}
-                        </a>
-                    ) : "-"}
-                </Row>
-                <Row label="Stripe session">
-                    <span className="font-mono break-all">
-                        {order.stripeSessionId ?? "-"}
-                    </span>
-                </Row>
+                        </Link>
+                    </div>
+                )}
+                {order.stripeSessionId && (
+                    <div className="flex justify-between gap-4">
+                        <span className="text-muted-foreground">
+                            Stripe session
+                        </span>
+                        <span className="font-mono break-all text-right">
+                            {order.stripeSessionId}
+                        </span>
+                    </div>
+                )}
             </div>
-
             {order.paidAt && (
                 <>
-                    <div className="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">
-                        <Row label="Paid amount">
-                            {formatPrice(order.total)}
-                        </Row>
-                        <Row label="Refunded (Stripe)">
-                            {formatPrice(order.refundedAmount)}
-                        </Row>
-                        <Row label="Refunded (manual)">
-                            {formatPrice(order.manualRefundedAmount)}
-                        </Row>
-                        <Row label="Refunded total">
-                            <span className="font-bold">
+                    <div className="flex flex-col gap-1 text-sm w-full sm:w-96">
+                        <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground">
+                                Refunded (Stripe)
+                            </span>
+                            <span>
+                                {formatPrice(order.refundedAmount)}
+                            </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground">
+                                Refunded (manual)
+                            </span>
+                            <span>
+                                {formatPrice(order.manualRefundedAmount)}
+                            </span>
+                        </div>
+                        <div className="flex justify-between gap-4">
+                            <span className="text-muted-foreground">
+                                Refunded total
+                            </span>
+                            <span>
                                 {formatPrice(refunded)}
                             </span>
-                        </Row>
-                        <Row label="Left to refund">
-                            <span className="font-bold">
+                        </div>
+                        <div className="flex justify-between gap-4 font-bold">
+                            <span>
+                                Left to refund
+                            </span>
+                            <span>
+                                {refundDue && <Badge variant="destructive" className="mr-2">Refund due</Badge>}
                                 {formatPrice(remaining)}
                             </span>
-                            {refundDue && <Badge variant="destructive" className="ml-2">Refund due</Badge>}
-                        </Row>
-                    </div>
-
-                    {order.refundNote && (
-                        <div className="flex flex-col gap-1">
-                            <span className="text-sm text-muted-foreground">Refund notes (internal)</span>
-                            <pre className="whitespace-pre-wrap rounded-md border p-2 text-sm font-sans">
-                                {order.refundNote}
-                            </pre>
                         </div>
+                    </div>
+                    {order.refundNote && (
+                        <p className="whitespace-pre-wrap rounded-md border p-2 text-sm w-full sm:w-96">
+                            {order.refundNote}
+                        </p>
                     )}
-
                     {refundDue && order.paymentIntentId && (
                         <p className="text-sm text-muted-foreground">
                             Refund the payment in Stripe (link above). The store updates the amount automatically.
                         </p>
                     )}
-
                     {canRefund && (
                         <div>
                             <RefundOrderButton order={order}/>

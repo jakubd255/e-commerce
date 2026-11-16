@@ -45,16 +45,16 @@ export const getCategories = async (exec: Executor = db) => {
     return await exec.query.categories.findMany();
 }
 
-export const deleteCategoryById = async (id: string, exec: Executor = db) => {
-    return first(await exec
-        .delete(categories)
-        .where(eq(categories.id, id))
-        .returning());
-}
-
 export const getCategoriesAdmin = async (params: ReturnType<typeof parseCategoryParams>) => {
     return await db.query.categories.findMany({
         where: buildCategorySearchWhere(params),
         orderBy: getCategoryOrderBy(params.sortField, params.sortOrder),
     });
+}
+
+export const deleteCategoryById = async (id: string, exec: Executor = db) => {
+    return first(await exec
+        .delete(categories)
+        .where(eq(categories.id, id))
+        .returning());
 }

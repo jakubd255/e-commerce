@@ -11,9 +11,9 @@ export const createAddress = async (data: AddressCreate, exec: Executor = db) =>
     const id = newId();
 
     return one(await exec
-            .insert(addresses)
-            .values({id, ...data})
-            .returning());
+        .insert(addresses)
+        .values({id, ...data})
+        .returning());
 }
 
 export const createUserAddressAggregate = async (input: AddressInput, userId: string) => {

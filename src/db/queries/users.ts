@@ -61,6 +61,20 @@ export const getUserByEmail = async (email: string, exec: Executor = db) => {
     }) ?? null;
 }
 
+export const getUsersAdmin = async (params: ReturnType<typeof parseUserParams>) => {
+    const where = buildUserSearchWhere(params);
+
+    const [rows, total] = await Promise.all([
+        db.query.users.findMany({
+            where,
+            ...pageOf(params),
+            orderBy: getUserOrderBy(params.sortField, params.sortOrder),
+        }),
+        countTableRows(db, users, where)
+    ]);
+    return {rows, total};
+}
+
 export const updateUser = async (id: string, data: UserUpdate, exec: Executor = db) => {
     return first(await exec
         .update(users)
@@ -79,18 +93,4 @@ export const deleteUserById = async (id: string, exec: Executor = db) => {
         .delete(users)
         .where(eq(users.id, id))
         .returning());
-}
-
-export const getUsersAdmin = async (params: ReturnType<typeof parseUserParams>) => {
-    const where = buildUserSearchWhere(params);
-
-    const [rows, total] = await Promise.all([
-        db.query.users.findMany({
-            where,
-            ...pageOf(params),
-            orderBy: getUserOrderBy(params.sortField, params.sortOrder),
-        }),
-        countTableRows(db, users, where)
-    ]);
-    return {rows, total};
 }

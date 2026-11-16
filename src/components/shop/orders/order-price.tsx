@@ -7,24 +7,24 @@ interface Props {
 
 export default function OrderPrice({order}: Props) {
     return(
-        <div className="flex flex-col gap-1 w-full sm:w-64">
-            <div className="flex justify-between">
-                <span>
+        <div className="flex flex-col gap-1 text-sm w-full sm:w-96">
+            <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">
                     Subtotal
                 </span>
                 <span>
                     {formatPrice(order.subtotal)}
                 </span>
             </div>
-            <div className="flex justify-between">
-                <span>
+            <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">
                     Shipping
                 </span>
                 <span>
                     {formatPrice(order.shippingPrice)}
                 </span>
             </div>
-            <div className="flex justify-between font-bold">
+            <div className="flex justify-between gap-4 font-bold">
                 <span>
                     Total
                 </span>
