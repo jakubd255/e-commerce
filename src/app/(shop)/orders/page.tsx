@@ -1,9 +1,14 @@
 import OrderCard from "@/components/shop/orders/order-card";
 import { requireAuth } from "@/lib/auth/session";
 import { getUserOrders } from "@/lib/shop/orders/service";
+import { Metadata } from "next";
 import Link from "next/link";
 
-export default async function OrderPage() {
+export const metadata: Metadata = {
+    title: "My orders"
+}
+
+export default async function MyOrdersPage() {
     const {user} = await requireAuth();
     const orders = await getUserOrders(user.id);
 

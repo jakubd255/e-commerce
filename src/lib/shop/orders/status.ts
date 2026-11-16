@@ -1,20 +1,31 @@
-export const ORDER_STATUSES = ["PENDING_PAYMENT", "PLACED", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
-export type OrderStatus = typeof ORDER_STATUSES[number];
+export const ORDER_STATUSES = [
+    "PENDING_PAYMENT", 
+    "PLACED", "PAID", 
+    "SHIPPED", 
+    "DELIVERED", 
+    "CANCELLED",
+    "RETURNED"
+] as const;
 
+export type OrderStatus = typeof ORDER_STATUSES[number];
 export type Actor = "system" | "admin";
+export type CancelReason = "expired" | "cancelled" | "payment_failed";
 
 type Transition = {
     from: readonly OrderStatus[];
     adminFrom?: readonly OrderStatus[];
-    restock?: boolean;
+    restock?: "always" | "choice";
+    stamp?: "paidAt" | "shippedAt";
 }
 
 export const TRANSITIONS: Partial<Record<OrderStatus, Transition>> = {
     PAID:      {
-        from: ["PENDING_PAYMENT", "PLACED"]
+        from: ["PENDING_PAYMENT", "PLACED"],
+        stamp: "paidAt"
     },
     SHIPPED:   {
-        from: ["PAID"]
+        from: ["PAID"],
+        stamp: "shippedAt"
     },
     DELIVERED: {
         from: ["SHIPPED"]
@@ -22,7 +33,12 @@ export const TRANSITIONS: Partial<Record<OrderStatus, Transition>> = {
     CANCELLED: {
         from: ["PENDING_PAYMENT"], 
         adminFrom: ["PLACED", "PAID"], 
-        restock: true
+        restock: "always"
+    },
+    RETURNED: {
+        from: [], 
+        adminFrom: ["DELIVERED"],
+        restock: "choice"
     }
 }
 
@@ -41,7 +57,8 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
     PAID: "Paid",
     SHIPPED: "Shipped",
     DELIVERED: "Delivered",
-    CANCELLED: "Cancelled"
+    CANCELLED: "Cancelled",
+    RETURNED: "Returned"
 }
 
 export const STATUS_VARIANTS: Record<OrderStatus, "default" | "secondary" | "destructive" | "outline"> = {
@@ -50,5 +67,6 @@ export const STATUS_VARIANTS: Record<OrderStatus, "default" | "secondary" | "des
     PAID: "default",
     SHIPPED: "default",
     DELIVERED: "secondary",
-    CANCELLED: "destructive"
+    CANCELLED: "destructive",
+    RETURNED: "outline"
 }

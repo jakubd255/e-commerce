@@ -5,6 +5,11 @@ import OrderAddress from "@/components/shop/orders/order-address";
 import OrderPrice from "@/components/shop/orders/order-price";
 import { getOrderForViewer } from "@/lib/shop/orders/service";
 import { validateRequest } from "@/lib/auth/session";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Order"
+}
 
 interface Props {
     params: Promise<{id: string}>;
@@ -48,8 +53,13 @@ export default async function OrderPage({params, searchParams}: Props) {
             </Section>
             <Section title="Delivery">
                 <span className="text-sm">
-                    {order.shippingMethodName}
+                    Shipping method: {order.shippingMethodName}
                 </span>
+                {order.trackingNumber && (
+                    <span className="text-sm">
+                        Tracking number: {order.trackingNumber}
+                    </span>
+                )}
             </Section>
             {order.notes && (
                 <Section title="Notes">

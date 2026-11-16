@@ -1,5 +1,5 @@
 import { getStripe } from "@/lib/shop/checkout/payments/providers/stripe";
-import { cancelOrder, markOrderPaid } from "@/lib/shop/orders/service";
+import { cancelOrder, markOrderPaid, syncStripeRefund } from "@/lib/shop/orders/service";
 import Stripe from "stripe";
 
 export async function POST(req: Request) {
@@ -20,8 +20,9 @@ export async function POST(req: Request) {
         case "checkout.session.async_payment_succeeded": {
             const session = event.data.object as Stripe.Checkout.Session;
             const orderId = session.metadata?.orderId;
+            const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : null;
             if(orderId && session.payment_status === "paid") {
-                await markOrderPaid(orderId, session.id);
+                await markOrderPaid(orderId, session.id, paymentIntentId);
             }
             break;
         }
@@ -33,6 +34,12 @@ export async function POST(req: Request) {
                 const reason = event.type === "checkout.session.expired" ? "expired" : "payment_failed";
                 await cancelOrder(orderId, reason, {sessionId: session.id});
             }
+            break;
+        }
+        case "charge.refunded": {
+            const charge = event.data.object as Stripe.Charge;
+            const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+            if(pi) await syncStripeRefund(pi, charge.amount_refunded);
             break;
         }
     }

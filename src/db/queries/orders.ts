@@ -1,6 +1,6 @@
-import { and, eq, lte, SQL, sql, asc, inArray, desc } from "drizzle-orm";
+import { and, eq, lte, SQL, sql, asc, inArray, desc, isNotNull } from "drizzle-orm";
 import db from "..";
-import { OrderCreate, orders, OrderUpdate } from "../schema/orders";
+import { Order, OrderCreate, orders, OrderUpdate } from "../schema/orders";
 import { Executor, first, newId, one, pageOf } from "../utils/helpers";
 import { productVariants } from "../schema";
 import { createOrderItem, getOrderItemsByOrderId } from "./order-items";
@@ -85,57 +85,6 @@ export const getExpiredPendingOrderIds = async (limit: number, exec: Executor = 
     return rows.map(r => r.id);
 }
 
-export const updateOrder = async (data: OrderUpdate, id: string, exec: Executor = db) => {
-    return first(await exec
-        .update(orders)
-        .set({...data})
-        .where(eq(orders.id, id))
-        .returning());
-}
-
-const PATCHES: Partial<Record<OrderStatus, () => {paidAt?: Date}>> = {
-    PAID: () => ({paidAt: new Date()})
-}
-
-export type TransitionOptions = {
-    actor?: Actor;
-    sessionId?: string;
-    expiredOnly?: boolean;
-}
-
-export type CancelOptions = {
-    sessionId?: string;
-    expiredOnly?: boolean;
-}
-
-export const transitionOrderAggregate = async (id: string, to: OrderStatus, {actor = "system", sessionId, expiredOnly}: TransitionOptions = {}) => {
-    const rule = TRANSITIONS[to];
-    const from = allowedFrom(to, actor);
-    if(!rule || from.length === 0) return null;
-
-    return await db.transaction(async tx => {
-        const conditions: SQL[] = [eq(orders.id, id), inArray(orders.status, [...from])];
-        if(sessionId) conditions.push(eq(orders.stripeSessionId, sessionId));
-        if(expiredOnly) conditions.push(lte(orders.expiresAt, sql`now()`));
-
-        const updated = first(await tx
-            .update(orders)
-            .set({status: to, ...PATCHES[to]?.()})
-            .where(and(...conditions))
-            .returning({id: orders.id}));
-        if(!updated) return null;
-
-        if(rule.restock) {
-            const items = await getOrderItemsByOrderId(id, tx);
-            for(const {variantId, quantity} of buildRestockLines(items)) {
-                await restockVariant(variantId, quantity, tx);
-            }
-        }
-
-        return (await getOrderById(id, tx)) ?? null;
-    });
-}
-
 export const getOrdersAdmin = async (params: ReturnType<typeof parseOrderParams>) => {
     const where = buildOrdersSearchWhere(params);
 
@@ -148,4 +97,85 @@ export const getOrdersAdmin = async (params: ReturnType<typeof parseOrderParams>
         countTableRows(db, orders, where)
     ]);
     return {rows, total};
+}
+
+export const updateOrder = async (data: OrderUpdate, id: string, exec: Executor = db) => {
+    return first(await exec
+        .update(orders)
+        .set({...data})
+        .where(eq(orders.id, id))
+        .returning());
+}
+
+export type OrderPatch = Partial<Pick<Order, "paymentIntentId" | "trackingNumber">>;
+
+export type TransitionOptions = {
+    actor?: Actor;
+    sessionId?: string;
+    expiredOnly?: boolean;
+    restock?: boolean;
+    data?: OrderPatch;
+}
+
+export const transitionOrderAggregate = async (
+    id: string,
+    to: OrderStatus,
+    {actor = "system", sessionId, expiredOnly, restock, data}: TransitionOptions = {}
+) => {
+    const rule = TRANSITIONS[to];
+    const from = allowedFrom(to, actor);
+    if(!rule || from.length === 0) return null;
+
+    const doRestock = rule.restock === "always" || (rule.restock === "choice" && restock === true);
+    const now = new Date();
+
+    return await db.transaction(async tx => {
+        const conditions: SQL[] = [eq(orders.id, id), inArray(orders.status, [...from])];
+        if(sessionId) conditions.push(eq(orders.stripeSessionId, sessionId));
+        if(expiredOnly) conditions.push(lte(orders.expiresAt, sql`now()`));
+
+        const updated = first(await tx
+            .update(orders)
+            .set({
+                status: to,
+                paidAt: rule.stamp === "paidAt" ? now : undefined,
+                shippedAt: rule.stamp === "shippedAt" ? now : undefined,
+                ...data
+            })
+            .where(and(...conditions))
+            .returning({id: orders.id}));
+        if(!updated) return null;
+
+        if(doRestock) {
+            const items = await getOrderItemsByOrderId(id, tx);
+            for(const {variantId, quantity} of buildRestockLines(items)) {
+                await restockVariant(variantId, quantity, tx);
+            }
+        }
+
+        return (await getOrderById(id, tx)) ?? null;
+    });
+}
+
+export const setOrderRefund = async (paymentIntentId: string, amount: number, exec: Executor = db) => {
+    return first(await exec
+        .update(orders)
+        .set({refundedAmount: amount})
+        .where(eq(orders.paymentIntentId, paymentIntentId))
+        .returning());
+}
+
+export const addOrderManualRefund = async (id: string, amount: number, noteLine?: string, exec: Executor = db) => {
+    return first(await exec
+        .update(orders)
+        .set({
+            manualRefundedAmount: sql`${orders.manualRefundedAmount} + ${amount}`,
+            ...(noteLine ? {refundNote: sql`concat_ws(E'\n', ${orders.refundNote}, ${noteLine})`} : {})
+        })
+        .where(and(
+            eq(orders.id, id),
+            isNotNull(orders.paidAt),
+            sql`${orders.refundedAmount} + ${orders.manualRefundedAmount} + ${amount} <= ${orders.total}`
+        ))
+        .returning());
 }

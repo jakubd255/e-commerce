@@ -1,6 +1,6 @@
 import { 
-    createOrderAggregate, getOrderById, getOrdersByEmail, 
-    getOrdersByUserId, TransitionOptions, transitionOrderAggregate
+    addOrderManualRefund, createOrderAggregate, getOrderById, getOrdersByEmail, 
+    getOrdersByUserId, setOrderRefund, TransitionOptions, transitionOrderAggregate
 } from "@/db/queries/orders";
 import { PlaceOrderData } from "./lines";
 import { sendOrderCancelled, sendOrderPaid, sendOrderPlaced, sendOrderShipped } from "@/lib/email";
@@ -56,17 +56,31 @@ export const changeOrderStatus = async (id: string, to: OrderStatus, {reason, ..
     return order;
 }
 
-export const markOrderPaid = (id: string, sessionId?: string) =>
-    changeOrderStatus(id, "PAID", {sessionId});
-
-export const markOrderShipped = (id: string) =>
-    changeOrderStatus(id, "SHIPPED", {actor: "admin"});
-
-export const markOrderDelivered = (id: string) =>
-    changeOrderStatus(id, "DELIVERED", {actor: "admin"});
-
 export const cancelOrder = (id: string, reason: CancelReason, opts: Omit<ChangeOptions, "reason"> = {}) =>
     changeOrderStatus(id, "CANCELLED", {...opts, reason});
 
 export const cancelOrderIfExpired = (id: string) =>
     cancelOrder(id, "expired", {expiredOnly: true});
+
+export const markOrderPaid = (id: string, sessionId: string, paymentIntentId: string | null) =>
+    changeOrderStatus(id, "PAID", {sessionId, data: paymentIntentId ? {paymentIntentId} : {}});
+
+export const markOrderShipped = (id: string, trackingNumber: string | null) =>
+    changeOrderStatus(id, "SHIPPED", {actor: "admin", data: {trackingNumber}});
+
+export const markOrderDelivered = (id: string) =>
+    changeOrderStatus(id, "DELIVERED", {actor: "admin"});
+
+export const markOrderReturned = (id: string, restock: boolean) =>
+    changeOrderStatus(id, "RETURNED", {actor: "admin", restock});
+
+export const syncStripeRefund = (paymentIntentId: string, amount: number) =>
+    setOrderRefund(paymentIntentId, amount);
+
+export const refundOrderManually = (id: string, amount: number, note?: string) => {
+    if(!Number.isInteger(amount) || amount <= 0) return Promise.resolve(null);
+
+    const date = new Date().toISOString().slice(0, 10);
+    const line = `${date}: ${amount}${note?.trim() ? ` (${note.trim()})` : ""}`;
+    return addOrderManualRefund(id, amount, line);
+}

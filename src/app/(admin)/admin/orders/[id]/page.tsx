@@ -1,3 +1,5 @@
+import OrderDelivery from "@/components/admin/orders/order-delivery";
+import OrderPayment from "@/components/admin/orders/order-payment";
 import OrderStatusSelect from "@/components/admin/orders/order-status-select";
 import Section from "@/components/kit/section";
 import OrderAddress from "@/components/shop/orders/order-address";
@@ -31,6 +33,9 @@ export default async function OrderAdminPage({params}: Props) {
                     <OrderItemRow key={item.id} item={item}/>
                 ))}
             </Section>
+            <Section title="E-mail">
+                {order.email}
+            </Section>
             <Section title="Address">
                 <div className="grid gap-6 sm:grid-cols-2">
                     <OrderAddress
@@ -44,9 +49,10 @@ export default async function OrderAdminPage({params}: Props) {
                 </div>
             </Section>
             <Section title="Delivery">
-                <span className="text-sm">
-                    {order.shippingMethodName}
-                </span>
+                <OrderDelivery order={order}/>
+            </Section>
+            <Section title="Payment">
+                <OrderPayment order={order}/>
             </Section>
             {order.notes && (
                 <Section title="Notes">

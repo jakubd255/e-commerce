@@ -1,9 +1,8 @@
-import { Badge } from "@/components/ui/badge";
 import { OrderExtended } from "@/db/schema/orders";
-import { STATUS_LABELS, STATUS_VARIANTS } from "@/lib/shop/orders/status";
 import { formatPrice } from "@/lib/shop/products/format";
 import { formatDate } from "@/lib/utils/date-format";
 import Link from "next/link";
+import OrderStatusBadge from "./order-status-badge";
 
 interface Props {
     order: OrderExtended;
@@ -21,9 +20,7 @@ export default function OrderCard({order}: Props) {
                 <span className="font-bold">
                     Order #{order.number}
                 </span>
-                <Badge variant={STATUS_VARIANTS[order.status]}>
-                    {STATUS_LABELS[order.status]}
-                </Badge>
+                <OrderStatusBadge status={order.status}/>
             </div>
             <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">

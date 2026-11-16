@@ -26,6 +26,12 @@ export const orders = pgTable("orders", {
     currency: varchar({length: 3}).notNull(),
     status: text({enum: ORDER_STATUSES}).default("PENDING_PAYMENT").notNull(),
     stripeSessionId: text(),
+    paymentIntentId: text(),
+    refundedAmount: integer().notNull().default(0),
+    manualRefundedAmount: integer().notNull().default(0),
+    refundNote: text(),
+    trackingNumber: text(),
+    shippedAt: timestamp({withTimezone: true}),
     expiresAt: timestamp({withTimezone: true}),
     paidAt: timestamp({withTimezone: true}),
     createdAt: timestamp({withTimezone: true}).defaultNow().notNull()
@@ -42,7 +48,12 @@ export type BuyerType = typeof BUYER_TYPES[number];
 
 export type Order = typeof orders.$inferSelect;
 export type OrderCreate = Omit<typeof orders.$inferInsert, "id" | "number">;
-export type OrderUpdate = Partial<Omit<OrderCreate, "id" | "createdAt">>;
+
+type ProtectedKeys =
+    | "createdAt" | "status" | "paidAt" | "shippedAt" | "trackingNumber"
+    | "paymentIntentId" | "refundedAmount" | "manualRefundedAmount" | "refundNote";
+
+export type OrderUpdate = Partial<Omit<OrderCreate, ProtectedKeys>>;
 
 export type OrderExtended = Order & {
     items: OrderItem[];
