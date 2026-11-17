@@ -77,7 +77,7 @@ export const markOrderReturned = (id: string, restock: boolean) =>
 export const syncStripeRefund = (paymentIntentId: string, amount: number) =>
     setOrderRefund(paymentIntentId, amount);
 
-export const refundOrderManually = (id: string, amount: number, note?: string) => {
+export const refundOrderManually = (id: string, amount: number, note?: string | null) => {
     if(!Number.isInteger(amount) || amount <= 0) return Promise.resolve(null);
 
     const date = new Date().toISOString().slice(0, 10);
