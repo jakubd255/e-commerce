@@ -1,7 +1,6 @@
 import { CheckoutContext } from "../types";
 
-export type PaymentKind = "PREPAID" | "COD";
-export type ProviderId = "stripe" | "przelewy24";
+export type ProviderId = "stripe" | "przelewy24" | "manual";
 
 export interface PaymentContext extends CheckoutContext {
 }
@@ -11,5 +10,7 @@ export interface PaymentMethod {
     label: string;
     provider: ProviderId;
     providerMethodTypes?: string[];
+    expiresInMs?: number;
+    instructions?: string;
     isAvailable(ctx: CheckoutContext): boolean;
 }

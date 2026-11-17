@@ -1,8 +1,5 @@
-import { FREE_SHIPPING_FROM } from "@/lib/shop/config";
-import { CheckoutContext } from "../../types";
+import { freeFrom } from "../free-from";
 import { ShippingMethod } from "../types";
-
-const freeFrom = (price: number) => (ctx: CheckoutContext) => ctx.subtotal >= FREE_SHIPPING_FROM ? 0 : price;
 
 export const courier: ShippingMethod = {
     id: "courier",
@@ -10,7 +7,11 @@ export const courier: ShippingMethod = {
     destination: "ADDRESS",
     cod: false,
     isAvailable: ctx => ["PL"].includes(ctx.country),
-    price: freeFrom(1500)
+    price: freeFrom(1500),
+    tracking: {
+        required: true,
+        url: n => null
+    }
 }
 
 export const courierCod: ShippingMethod = {
@@ -19,5 +20,9 @@ export const courierCod: ShippingMethod = {
     destination: "ADDRESS",
     cod: true,
     isAvailable: ctx => ["PL"].includes(ctx.country),
-    price: freeFrom(2000)
+    price: freeFrom(2000),
+    tracking: {
+        required: true,
+        url: n => null
+    }
 }

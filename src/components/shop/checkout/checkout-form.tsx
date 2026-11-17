@@ -10,13 +10,16 @@ import PaymentSection from "./payment-section";
 import FormSubmitButton from "@/components/kit/form/form-submit-button";
 import placeOrderAction from "@/actions/orders/place-order";
 import { useFormAction } from "@/lib/hooks/use-form-action";
+import { resolveFlow } from "@/lib/shop/checkout/flow";
 
 interface CheckoutFormProps {
     addresses: Address[];
 }
 
 export default function CheckoutForm({addresses}: CheckoutFormProps) {
-    const {shipping} = useCheckout();
+    const {shipping, payment} = useCheckout();
+    const flow = shipping ? resolveFlow(shipping, payment) : null;
+
     const [state, action, pending] = useFormAction(placeOrderAction);
 
     if(!shipping) {
@@ -32,7 +35,7 @@ export default function CheckoutForm({addresses}: CheckoutFormProps) {
             <DeliverySection/>
             <PaymentSection/>
             <FormSubmitButton pending={pending}>
-                Place an order
+                {flow?.redirectsToPayment ? "Go to payment" : "Place an order"}
             </FormSubmitButton>
         </Form>
     );

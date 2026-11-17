@@ -1,3 +1,4 @@
+import PickupPointSummary from "@/components/shop/checkout/pickup-point-summary";
 import { Order } from "@/db/schema/orders";
 import { formatDateTimeShort } from "@/lib/utils/date-format";
 import Link from "next/link";
@@ -28,6 +29,16 @@ export default function OrderDelivery({order}: Props) {
                     <span>
                         {formatDateTimeShort(order.shippedAt)}
                     </span>
+                </div>
+            )}
+            {order.pickupPoint && (
+                <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">
+                        Pickup point
+                    </span>
+                    <div className="text-right">
+                        <PickupPointSummary point={order.pickupPoint}/>
+                    </div>
                 </div>
             )}
             {order.trackingNumber && (

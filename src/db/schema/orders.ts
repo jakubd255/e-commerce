@@ -5,6 +5,7 @@ import { CONSTRAINTS } from "../utils/errors/constraints";
 import { relations, sql } from "drizzle-orm";
 import { OrderItem, orderItems } from "./order-items";
 import { ORDER_STATUSES } from "@/lib/shop/orders/status";
+import { PickupPoint } from "@/lib/shop/checkout/shipping/pickup/types";
 
 export const BUYER_TYPES = ["PRIVATE", "COMPANY"] as const;
 
@@ -19,6 +20,7 @@ export const orders = pgTable("orders", {
     notes: text(),
     shippingMethodId: varchar({length: 100}).notNull(),
     shippingMethodName: varchar({length: 255}).notNull(),
+    pickupPoint: jsonb().$type<PickupPoint | null>(),
     paymentMethodId: varchar({length: 100}),
     subtotal: integer().notNull(),
     shippingPrice: integer().notNull(),

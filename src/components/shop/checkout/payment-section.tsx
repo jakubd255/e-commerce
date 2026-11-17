@@ -16,6 +16,11 @@ export default function PaymentSection() {
                 value={payment?.id}
                 onValueChange={setPaymentId}
             />
+            {payment?.instructions && (
+                <p className="mt-3 rounded-md border bg-muted/50 p-4 text-sm">
+                    {payment.instructions}
+                </p>
+            )}
         </Section>
     );
 }

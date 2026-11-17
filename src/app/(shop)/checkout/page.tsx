@@ -36,6 +36,7 @@ export default async function CheckoutPage() {
                 shippingOptions={shipping}
                 paymentOptions={payments}
                 subtotal={subtotal}
+                country="PL"
             >
                 <div className="flex gap-12">
                     <div className="flex flex-1">

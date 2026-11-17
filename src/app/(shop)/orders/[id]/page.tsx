@@ -6,6 +6,8 @@ import OrderPrice from "@/components/shop/orders/order-price";
 import { getOrderForViewer } from "@/lib/shop/orders/service";
 import { validateRequest } from "@/lib/auth/session";
 import { Metadata } from "next";
+import PickupPointSummary from "@/components/shop/checkout/pickup-point-summary";
+import OrderBankTransfer from "@/components/shop/orders/order-bank-transfer";
 
 export const metadata: Metadata = {
     title: "Order"
@@ -23,6 +25,8 @@ export default async function OrderPage({params, searchParams}: Props) {
     
     const order = await getOrderForViewer(id, {user, token});
     if(!order) notFound();
+
+   const showBankTransfer = order.paymentMethodId === "bank-transfer" && order.status === "PENDING_PAYMENT"; 
 
     return(
         <div className="flex flex-col gap-6">
@@ -51,10 +55,26 @@ export default async function OrderPage({params, searchParams}: Props) {
                     />
                 </div>
             </Section>
+            {showBankTransfer && (
+                <Section title="Bank transfer">
+                    <p className="mb-3 text-sm">
+                        Please make a transfer using the details below. Your order will be processed once the payment is credited to our account.
+                    </p>
+                    <OrderBankTransfer order={order}/>
+                </Section>
+            )}
             <Section title="Delivery">
                 <span className="text-sm">
                     Shipping method: {order.shippingMethodName}
                 </span>
+                {order.pickupPoint && (
+                    <div className="mt-2">
+                        <p className="text-sm text-muted-foreground">
+                            Pickup point
+                        </p>
+                        <PickupPointSummary point={order.pickupPoint}/>
+                    </div>
+                )}
                 {order.trackingNumber && (
                     <span className="text-sm">
                         Tracking number: {order.trackingNumber}

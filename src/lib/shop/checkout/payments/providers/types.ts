@@ -16,5 +16,5 @@ export interface CreatePaymentInput {
 }
 
 export interface PaymentProvider {
-    createPayment(input: CreatePaymentInput): Promise<{redirectUrl: string; externalId: string}>;
+    createPayment(input: CreatePaymentInput): Promise<{redirectUrl: string; externalId: string | null}>;
 }

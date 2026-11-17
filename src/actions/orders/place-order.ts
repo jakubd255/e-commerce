@@ -1,11 +1,15 @@
 "use server";
 
+import { getCartItemsByCartId } from "@/db/queries/cart-items";
 import { updateOrder } from "@/db/queries/orders";
 import { withDbErrors } from "@/db/utils/errors";
 import { orderDbErrors } from "@/db/utils/errors/orders";
 import { validateRequest } from "@/lib/auth/session";
 import { getCurrentCart } from "@/lib/shop/cart/current";
+import { countTotal } from "@/lib/shop/cart/total";
+import { resolveFlow } from "@/lib/shop/checkout/flow";
 import { getPaymentMethod } from "@/lib/shop/checkout/payments/registry";
+import { PickupPoint } from "@/lib/shop/checkout/shipping/pickup/types";
 import { getShippingMethod } from "@/lib/shop/checkout/shipping/registry";
 import { SHOP_CURRENCY } from "@/lib/shop/config";
 import { placeOrder } from "@/lib/shop/orders/service";
@@ -27,27 +31,43 @@ export default async function placeOrderAction(_: unknown, data: FormData) {
 
     const {user} = await validateRequest();
     const cart = await getCurrentCart(user?.id);
-    if(!cart) {
+    const items = cart ? (await getCartItemsByCartId(cart.id)) : [];
+
+    if(!cart || !items) {
         return actionFailure({shippingMethodId: ["Missing cart items"]}).build();
     }
 
     const form = validationResult.data;
 
+    const ctx = {
+        country: form.shipping.country,
+        subtotal: countTotal(items),
+        currency: SHOP_CURRENCY
+    }
+
     const shipping = getShippingMethod(form.shippingMethodId);
-    if(!shipping) {
+    if(!shipping || !shipping.isAvailable(ctx)) {
         return actionFailure({shippingMethodId: ["Invalid shipping method"]}).build();
     }
 
-    let paymentMethodId: string | null = null;
-    const payment = form.paymentMethodId ? getPaymentMethod(form.paymentMethodId) : undefined;
+    const payment = shipping.cod || !form.paymentMethodId ? undefined : getPaymentMethod(form.paymentMethodId);
 
-    if(!shipping.cod) {
-        const ctx = {country: form.shipping.country, subtotal: 0, currency: SHOP_CURRENCY};
-        if(!payment || !payment.isAvailable(ctx)) {
-            return actionFailure({paymentMethodId: ["Invalid payment method"]}).build();
-        }
-        paymentMethodId = payment.id;
+    if(!shipping.cod && (!payment || !payment.isAvailable(ctx))) {
+        return actionFailure({paymentMethodId: ["Invalid payment method"]}).build();
     }
+
+    let pickupPoint: PickupPoint | null = null;
+    if(shipping.destination === "PICKUP_POINT") {
+        pickupPoint = form.pickupPointId && shipping.pickup ? await shipping.pickup.getById(form.pickupPointId) : null;
+        if(!pickupPoint) {
+            return actionFailure({pickupPointId: ["Select a pickup point"]}).build();
+        }
+    }
+
+    const flow = resolveFlow(shipping, payment && {offsite: payment.provider !== "manual"});
+
+    const expirationTime = payment?.expiresInMs ?? ORDER_EXPIRES_MS;
+    const expiresAt = new Date(Date.now() + expirationTime)
 
     const result = await withDbErrors(() => placeOrder({
         userId: user?.id ?? null,
@@ -57,9 +77,10 @@ export default async function placeOrderAction(_: unknown, data: FormData) {
         shippingAddress: form.shipping,
         notes: form.orderNotes ?? null,
         shippingMethodId: shipping.id,
-        paymentMethodId,
+        pickupPoint,
+        paymentMethodId: payment?.id ?? null,
         status: payment ? "PENDING_PAYMENT" : "PLACED",
-        expiresAt: new Date(Date.now() + ORDER_EXPIRES_MS)
+        expiresAt
     }, cart.id), orderDbErrors);
 
     if(!result.ok) {
@@ -68,13 +89,13 @@ export default async function placeOrderAction(_: unknown, data: FormData) {
 
     const order = result.value;
 
-    if(!payment) {
+    if(!flow.redirectsToPayment) {
         redirect(`/checkout/success?order_id=${order.id}`);
     }
 
     let url: string;
     try {
-        const session = await createOrderCheckoutSession(order, payment, STRIPE_SESSION_MS);
+        const session = await createOrderCheckoutSession(order, payment!, STRIPE_SESSION_MS);
         await updateOrder({stripeSessionId: session.id}, order.id);
         url = session.url!;
     }

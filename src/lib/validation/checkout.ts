@@ -5,6 +5,7 @@ import { checkbox, email } from "./shared";
 
 const buyerType = z.enum(["PRIVATE", "COMPANY"]);
 const methodId = z.string().min(1).max(100);
+const pickupPointId = z.string().min(1).max(100);
 const billing = jsonField(addressSchema);
 const shipping = jsonField(addressSchema);
 const orderNotes = z.string().max(255).optional();
@@ -16,7 +17,8 @@ export const checkoutSchema = z.object({
     shipToDifferentAddress: checkbox,
     shipping: shipping.optional(),
     shippingMethodId: methodId,
-    paymentMethodId: methodId,
+    paymentMethodId: methodId.optional(),
+    pickupPointId: pickupPointId.optional(),
     orderNotes
 }).superRefine((d, ctx) => {
     const required = (path: string[]) =>
