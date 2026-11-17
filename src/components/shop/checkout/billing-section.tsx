@@ -22,6 +22,8 @@ export default function BillingSection({addresses, errors}: Props) {
     const [shipToDifferent, setShipToDifferent] = useState(defaults.shipToDifferent);
 
     const companyField = buyerType === "COMPANY" ? "required" : "hidden";
+
+    const [notes, setNotes] = useState("");
     
     return(
         <Section title="Billing data">
@@ -58,6 +60,8 @@ export default function BillingSection({addresses, errors}: Props) {
             <TextareaField 
                 label="Order notes"
                 name="orderNotes"
+                value={notes}
+                onValueChange={setNotes}
                 errors={errors?.orderNotes}
             />
         </Section>
