@@ -4,8 +4,15 @@ import Section from "@/components/kit/section";
 import ShippingSelect from "./shipping-select";
 import { useCheckout } from "./checkout-provider";
 import PickupPointField from "./pickup-point-field";
+import { FieldErrors } from "@/lib/validation/checkout";
+import FormSubmitError from "@/components/kit/form/form-submit-error";
+import OptionNote from "./option-note";
 
-export default function DeliverySection() {
+interface Props {
+    errors?: FieldErrors;
+}
+
+export default function DeliverySection({errors}: Props) {
     const {shippingOptions, shipping, setShippingId, currency, pickupPoint, setPickupPoint} = useCheckout();
 
     if(!shipping) return null;
@@ -25,8 +32,14 @@ export default function DeliverySection() {
                         value={pickupPoint}
                         onChange={setPickupPoint}
                     />
+                    <FormSubmitError errors={errors?.pickupPointId}/>
                     {pickupPoint && <input type="hidden" name="pickupPointId" value={pickupPoint.id}/>}
                 </div>
+            )}
+            {shipping?.instructions && (
+                <OptionNote>
+                    {shipping.instructions}
+                </OptionNote>
             )}
         </Section>
     );

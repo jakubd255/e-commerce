@@ -18,9 +18,6 @@ interface CheckoutFormProps {
 
 export default function CheckoutForm({addresses}: CheckoutFormProps) {
     const {shipping, payment} = useCheckout();
-    const flow = shipping ? resolveFlow(shipping, payment) : null;
-
-    const [state, action, pending] = useFormAction(placeOrderAction);
 
     if(!shipping) {
         return(
@@ -28,14 +25,17 @@ export default function CheckoutForm({addresses}: CheckoutFormProps) {
         );
     }
 
+    const [state, action, pending] = useFormAction(placeOrderAction);
+    const flow = resolveFlow(shipping, payment);
+
     return(
         <Form action={action} className="w-full">
             <ContactSection errors={state?.errors}/>
             <BillingSection addresses={addresses} errors={state?.errors}/>
-            <DeliverySection/>
+            <DeliverySection errors={state?.errors}/>
             <PaymentSection/>
             <FormSubmitButton pending={pending}>
-                {flow?.redirectsToPayment ? "Go to payment" : "Place an order"}
+                {flow.submitLabel}
             </FormSubmitButton>
         </Form>
     );

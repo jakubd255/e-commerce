@@ -19,6 +19,7 @@ export const courierCod: ShippingMethod = {
     label: "Courier COD",
     destination: "ADDRESS",
     cod: true,
+    instructions: "Pay the courier when your parcel arrives. Cash or card, depending on the courier.",
     isAvailable: ctx => ["PL"].includes(ctx.country),
     price: freeFrom(2000),
     tracking: {

@@ -18,6 +18,7 @@ export interface ShippingOption {
     destination: "ADDRESS" | "PICKUP_POINT";
     pickupPicker?: string;
     pickupPoints?: PickupPoint[];
+    instructions?: string;
 }
 
 export const getCheckoutOptions = (ctx: CheckoutContext) => {
@@ -28,6 +29,7 @@ export const getCheckoutOptions = (ctx: CheckoutContext) => {
             price: s.price(ctx),
             cod: s.cod,
             destination: s.destination,
+            instructions: s.instructions,
             pickupPicker: s.pickup?.picker,
             pickupPoints: s.pickup?.points?.filter(p => p.country === ctx.country)
         })),

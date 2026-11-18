@@ -13,6 +13,7 @@ export interface ShippingMethod {
     cod: boolean;
     tracking?: TrackingSupport;
     pickup?: PickupPointProvider;
+    instructions?: string;
     isAvailable(ctx: CheckoutContext): boolean;
     price(ctx: CheckoutContext): number;
 }

@@ -3,6 +3,7 @@
 import Section from "@/components/kit/section";
 import PaymentSelect from "./payment-select";
 import { useCheckout } from "./checkout-provider";
+import OptionNote from "./option-note";
 
 export default function PaymentSection() {
     const {paymentOptions, payment, setPaymentId, shipping} = useCheckout();
@@ -17,9 +18,9 @@ export default function PaymentSection() {
                 onValueChange={setPaymentId}
             />
             {payment?.instructions && (
-                <p className="mt-3 rounded-md border bg-muted/50 p-4 text-sm">
+                <OptionNote>
                     {payment.instructions}
-                </p>
+                </OptionNote>
             )}
         </Section>
     );
