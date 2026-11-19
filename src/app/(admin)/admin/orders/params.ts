@@ -7,5 +7,7 @@ export interface OrdersSearchParams extends CommonSearchParams {
 
 export const parseOrderParams = (params: OrdersSearchParams) => ({
     ...parseBaseParams(params),
-    status: params.status ? (Array.isArray(params.status) ? params.status : [params.status]) : undefined
+    status: params.status ? (Array.isArray(params.status) ? params.status : [params.status]) : undefined,
+    sortField: params.sortField || "createdAt",
+    sortOrder: params.sortOrder || "desc"
 });

@@ -20,7 +20,7 @@ export default function OrderPayment({order}: Props) {
 
     return(
         <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1 text-sm w-full sm:w-96">
+            <div className="flex flex-col gap-1 text-sm w-full">
                 <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">
                         Payment
@@ -66,7 +66,7 @@ export default function OrderPayment({order}: Props) {
             </div>
             {order.paidAt && (
                 <>
-                    <div className="flex flex-col gap-1 text-sm w-full sm:w-96">
+                    <div className="flex flex-col gap-1 text-sm w-full">
                         <div className="flex justify-between gap-4">
                             <span className="text-muted-foreground">
                                 Refunded (Stripe)

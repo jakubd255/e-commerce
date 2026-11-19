@@ -6,8 +6,11 @@ import OrderPrice from "@/components/shop/orders/order-price";
 import { getOrderForViewer } from "@/lib/shop/orders/service";
 import { validateRequest } from "@/lib/auth/session";
 import { Metadata } from "next";
-import PickupPointSummary from "@/components/shop/checkout/pickup-point-summary";
 import OrderBankTransfer from "@/components/shop/orders/order-bank-transfer";
+import { STATUS_LABELS, STATUS_VARIANTS } from "@/lib/shop/orders/status";
+import { Badge } from "@/components/ui/badge";
+import { awaitsManualPayment } from "@/lib/shop/orders/payment";
+import OrderDelivery from "@/components/shop/orders/order-delivery";
 
 export const metadata: Metadata = {
     title: "Order"
@@ -22,21 +25,29 @@ export default async function OrderPage({params, searchParams}: Props) {
     const {id} = await params;
     const {token} = await searchParams;
     const {user} = await validateRequest();
-    
+
     const order = await getOrderForViewer(id, {user, token});
     if(!order) notFound();
 
-   const showBankTransfer = order.paymentMethodId === "bank-transfer" && order.status === "PENDING_PAYMENT"; 
-
     return(
-        <div className="flex flex-col gap-6">
-            <h1 className="text-2xl font-bold">
-                Order #{order.number}
-            </h1>
+        <div className="flex flex-col gap-10 sm:w-md">
+            <div className="flex items-center gap-3">
+                <h1 className="text-2xl font-bold">
+                    Order #{order.number}
+                </h1>
+                <Badge variant={STATUS_VARIANTS[order.status]}>
+                    {STATUS_LABELS[order.status]}
+                </Badge>
+            </div>
             {order.status === "CANCELLED" && (
                 <p className="text-sm text-muted-foreground">
-                    This order was cancelled because payment was not received in time.
+                    This order was cancelled. If you did not cancel it, payment may not have been received in time.
                 </p>
+            )}
+            {awaitsManualPayment(order) && (
+                <Section title="Bank transfer">
+                    <OrderBankTransfer order={order}/>
+                </Section>
             )}
             <Section title="Items">
                 {order.items.map(item => (
@@ -46,40 +57,17 @@ export default async function OrderPage({params, searchParams}: Props) {
             <Section title="Address">
                 <div className="grid gap-6 sm:grid-cols-2">
                     <OrderAddress
-                        title="Shipping address"
+                        title={order.pickupPoint ? "Recipient address" : "Shipping address"}
                         address={order.shippingAddress}
                     />
-                    <OrderAddress
-                        title="Billing address"
+                    <OrderAddress 
+                        title="Billing address" 
                         address={order.billingAddress}
                     />
                 </div>
             </Section>
-            {showBankTransfer && (
-                <Section title="Bank transfer">
-                    <p className="mb-3 text-sm">
-                        Please make a transfer using the details below. Your order will be processed once the payment is credited to our account.
-                    </p>
-                    <OrderBankTransfer order={order}/>
-                </Section>
-            )}
             <Section title="Delivery">
-                <span className="text-sm">
-                    Shipping method: {order.shippingMethodName}
-                </span>
-                {order.pickupPoint && (
-                    <div className="mt-2">
-                        <p className="text-sm text-muted-foreground">
-                            Pickup point
-                        </p>
-                        <PickupPointSummary point={order.pickupPoint}/>
-                    </div>
-                )}
-                {order.trackingNumber && (
-                    <span className="text-sm">
-                        Tracking number: {order.trackingNumber}
-                    </span>
-                )}
+                <OrderDelivery order={order}/>
             </Section>
             {order.notes && (
                 <Section title="Notes">
