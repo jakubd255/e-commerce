@@ -1,4 +1,4 @@
-import { and, eq, lte, SQL, sql, asc, inArray, desc, isNotNull } from "drizzle-orm";
+import { and, eq, lte, SQL, sql, asc, inArray, desc, isNotNull, count } from "drizzle-orm";
 import db from "..";
 import { Order, OrderCreate, orders, OrderUpdate } from "../schema/orders";
 import { Executor, first, newId, one, pageOf } from "../utils/helpers";
@@ -97,6 +97,15 @@ export const getOrdersAdmin = async (params: ReturnType<typeof parseOrderParams>
         countTableRows(db, orders, where)
     ]);
     return {rows, total};
+}
+
+export const countOrdersByStatus = async (exec: Executor = db) => {
+    const rows = await exec
+        .select({status: orders.status, total: count()})
+        .from(orders)
+        .groupBy(orders.status);
+
+    return Object.fromEntries(rows.map(r => [r.status, r.total])) as Partial<Record<OrderStatus, number>>;
 }
 
 export const updateOrder = async (data: OrderUpdate, id: string, exec: Executor = db) => {
