@@ -25,3 +25,13 @@ export const passwordsMatch = (field: string, confirm: string) =>
             ctx.addIssue({code: "custom", path: [confirm], message: "Passwords don't match"});
         }
     }
+
+export const quantity = z.string()
+    .trim()
+    .regex(/^\d{1,6}$/, "Whole number, 0 or more")
+    .transform(Number);
+
+export const delta = z.string()
+    .trim()
+    .regex(/^-?\d{1,6}$/, "Whole number")
+    .transform(Number);

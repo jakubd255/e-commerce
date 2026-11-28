@@ -9,7 +9,9 @@ import { Executor, first, newId, one, pageOf } from "../utils/helpers";
 import { ProductCreate, ProductUpdate } from "../schema/products";
 import { ProductInput } from "@/lib/validation/product";
 import { StoredFile } from "@/lib/upload/manifest";
-import { createProductVariants, updateProductVariants } from "./variants";
+import { adjustVariantStock, createProductVariants, updateProductVariants } from "./variants";
+import { DbConstraintError } from "../utils/errors";
+import { CONSTRAINTS } from "../utils/errors/constraints";
 
 export const createProduct = async (data: ProductCreate, exec: Executor = db) => {
     const id = newId();
@@ -85,6 +87,15 @@ export const updateProductAggregate = async (id: string, input: ProductInput, im
 
         await updateProductVariants(tx, product.id, product.slug, variants);
         return product;
+    });
+}
+
+export const adjustProductStockAggregate = async (productId: string, items: {variantId: string; delta: number}[]) => {
+    return await db.transaction(async tx => {
+        for(const {variantId, delta} of items) {
+            const updated = await adjustVariantStock(productId, variantId, delta, tx);
+            if(!updated) throw new DbConstraintError("foreign_key", CONSTRAINTS.variantsStockNotFound);
+        }
     });
 }
 

@@ -1,7 +1,7 @@
 import z from "zod";
 import { jsonField } from "./json-field";
 import { generateSlug } from "@/lib/shop/products/slug";
-import { checkbox, id, money, nullableText, slug, text } from "./shared";
+import { checkbox, id, money, nullableText, quantity, slug, text } from "./shared";
 
 const stock = z.string()
     .trim()
@@ -11,7 +11,7 @@ const stock = z.string()
 const variantSchema = z.object({
     options: z.record(z.string(), text(1, 100)),
     price: money,
-    stock,
+    stock: quantity,
     sku: nullableText(100)
 });
 

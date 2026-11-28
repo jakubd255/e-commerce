@@ -31,6 +31,11 @@ export const productDbErrors = dbErrorMapper<FieldErrors>([
         kind: "check",
         constraint: CONSTRAINTS.variantsStockNonneg,
         error: {variants: ["Stock cannot be negative"]}
+    },
+    {
+        kind: "foreign_key",
+        constraint: CONSTRAINTS.variantsStockNotFound,
+        error: {items: ["Variant no longer exists. Reload and try again."]}
     }
 ]);
 

@@ -11,6 +11,7 @@ export const CONSTRAINTS = {
     variantsProductOptions: "variants_product_options_uq",
     variantsPriceNonneg: "variants_price_nonneg",
     variantsStockNonneg: "variants_stock_nonneg",
+    variantsStockNotFound: "variants_stock_not_found",
 
     cartItemsVariantFk: "cart_items_variant_id_fk",
     cartItemsCartVariant: "cart_items_cart_variant_uq",
