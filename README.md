@@ -1,17 +1,41 @@
-# NextJS Starter
-Starter NextJS application providing login/registration system, account management and admin dashboard.
+# E-Commerce
+Full-stack online store built with NextJS on top of an authentication starter. Features a category-based product catalog with variants, a guest and user cart, Stripe checkout (P24, BLIK, bank transfer), order management and an admin dashboard.
+
+The demo catalog is a metal music shop: CDs, vinyl records, t-shirts and hoodies. It shows variants well, e.g. sizes and colors for apparel, formats for albums.
 
 ## Features
+
+### Storefront
+- Product browsing with sorting, based on a category tree
+- Product images
+- Multiple variants per product (e.g. size, color), each with its own SKU, price and stock
+- Cart for both guests and logged-in users
+
+### Checkout and orders
+- Stripe payments with multiple methods:
+  - Przelewy24 (P24)
+  - BLIK
+  - Traditional bank transfer
+- Shipping method selection:
+  - Courier
+  - Cash on delivery
+  - Parcel locker (mock provider with a static list of lockers)
+- Order history for logged-in users
+- Order status workflow with stock handling (stock is reserved at checkout and restored on cancellation or return)
+- Automatic expiration of unpaid orders by Cron and Stripe webook
+
+### Accounts
 - Login and registration
 - OAuth2 with GitHub and Google
 - Email verification (verification code in console.log)
 - Account management
-- Profile image upload (local disk or Vercel Blob)
-- Admin dashboard with URL-state pagination, sorting and search params (deep linking)
-- File upload (images, videos and other files) with reordering, URL import and undoable removal
-  - Standard upload via server actions for small files
-  - Direct-to-storage upload with a progress bar for large files
-  - Ready to use, but not linked in the app UI; available at `/album`
+- Address book with a default billing address and a default shipping address
+
+### Admin dashboard
+- Management of products, variants, categories and orders
+- Product image management: upload multiple images per product, reorder them and remove them
+- URL-state pagination, sorting and search params (deep linking)
+- Order status changes, tracking numbers and manual refunds
 
 ## Tech Stack
 - NextJS
@@ -22,3 +46,4 @@ Starter NextJS application providing login/registration system, account manageme
 - PostgreSQL
 - Lucia Auth
 - Arctic
+- Stripe
