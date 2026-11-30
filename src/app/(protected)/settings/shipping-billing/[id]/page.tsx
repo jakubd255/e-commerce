@@ -1,5 +1,6 @@
 import AddressForm from "@/components/settings/shipping-billing/address-form";
 import { getAddressById } from "@/db/queries/addresses";
+import { requireAuth } from "@/lib/auth/session";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -12,6 +13,8 @@ interface Props {
 }
 
 export default async function UpdateAddressPage({params}: Props) {
+    await requireAuth();
+    
     const {id} = await params;
     
     const address = await getAddressById(id);

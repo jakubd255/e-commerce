@@ -1,5 +1,6 @@
 import AdminDashboardCard from "@/components/admin/admin-dashboard-card";
 import { countOrdersByStatus } from "@/db/queries/orders";
+import { requireAuth } from "@/lib/auth/session";
 import { ordersUrl } from "@/lib/shop/orders/link";
 import { OrderStatus } from "@/lib/shop/orders/status";
 import { Clock, LucideIcon, PackageCheck, Truck } from "lucide-react";
@@ -23,6 +24,8 @@ const ORDER_SHORTCUTS: {label: string; statuses: OrderStatus[]; icon: LucideIcon
 ];
 
 export default async function AdminPage() {
+    await requireAuth("admin:access");
+
     const counts = await countOrdersByStatus();
     
     return(

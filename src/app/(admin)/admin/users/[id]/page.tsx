@@ -18,7 +18,7 @@ interface Props {
 }
 
 export default async function AdminUserEditPage({params}: Props) {
-    const session = await requireAuth("admin:access");
+    const session = await requireAuth("user:read");
 
     const {id} = await params;
     const user = await getUserById(id);

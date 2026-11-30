@@ -3,12 +3,15 @@ import { parseProductParams, ProductSearchParams } from "./params";
 import { getProducts } from "@/db/queries/products";
 import { columns } from "./columns";
 import ProductsTableToolbar from "@/components/admin/products/products-table-toolbar";
+import { requireAuth } from "@/lib/auth/session";
 
 interface Props {
     searchParams: Promise<ProductSearchParams>;
 };
 
 export default async function AdminProductsPage({searchParams}: Props) {
+    await requireAuth("admin:access");
+    
     const params = await searchParams;
     const parsedParams = parseProductParams(params);
 
