@@ -3,11 +3,6 @@ import { jsonField } from "./json-field";
 import { generateSlug } from "@/lib/shop/products/slug";
 import { checkbox, id, money, nullableText, quantity, slug, text } from "./shared";
 
-const stock = z.string()
-    .trim()
-    .regex(/^\d{1,6}$/, "Whole number, 0 or more")
-    .transform(Number);
-
 const variantSchema = z.object({
     options: z.record(z.string(), text(1, 100)),
     price: money,

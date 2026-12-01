@@ -99,7 +99,7 @@ export default function ProductForm({product, categories}: Props) {
                         />
                         <TextareaField
                             label="Description"
-                            name="description"
+                            {...bind("description")}
                         />
                         <div className="flex items-center gap-2">
                             <Switch
