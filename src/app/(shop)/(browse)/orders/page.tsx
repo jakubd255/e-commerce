@@ -13,8 +13,8 @@ export default async function MyOrdersPage() {
     const orders = await getUserOrders(user.id);
 
     return(
-        <div className="flex flex-col gap-3 items-center w-full max-w-200">
-            <h1 className="text-4xl font-bold">
+        <div className="flex flex-col gap-3 items-center w-full">
+            <h1 className="text-4xl font-bold w-full text-left">
                 My orders
             </h1>
             {orders.length === 0 ? (

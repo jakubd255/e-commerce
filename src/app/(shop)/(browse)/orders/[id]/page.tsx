@@ -55,7 +55,7 @@ export default async function OrderPage({params, searchParams}: Props) {
                 ))}
             </Section>
             <Section title="Address">
-                <div className="grid gap-6 sm:grid-cols-2">
+                <div className="grid gap-6 grid-cols-2">
                     <OrderAddress
                         title={order.pickupPoint ? "Recipient address" : "Shipping address"}
                         address={order.shippingAddress}

@@ -9,7 +9,7 @@ export default function OrderDelivery({order}: {order: Order}) {
     const point = order.pickupPoint;
 
     return(
-        <DetailList className="sm:w-full max-w-md">
+        <DetailList className="sm:w-full">
             <DetailRow label="Method">
                 {order.shippingMethodName}
             </DetailRow>

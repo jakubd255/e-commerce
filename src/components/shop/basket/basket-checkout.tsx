@@ -11,7 +11,7 @@ interface Props {
 
 export default function BasketCheckout({items}: Props) {
     return(
-        <div className="flex flex-col gap-3 items-end">
+        <div className="flex w-full flex-col gap-3 items-end">
             <div className="flex justify-between font-medium">
                 <span>
                     Subtotal: {formatPrice(countTotal(items))}
@@ -21,7 +21,7 @@ export default function BasketCheckout({items}: Props) {
                 Shipping calculated at checkout
             </p>
             {items.length > 0 && (
-                <Button asChild className="self-end">
+                <Button className="w-full sm:w-auto" asChild>
                     <Link href="/checkout">
                         Checkout
                     </Link>

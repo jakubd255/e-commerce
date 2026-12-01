@@ -5,10 +5,10 @@ export const metadata: Metadata = {
     title: "Basket"
 }
 
-export default function BasketPage() {    
+export default async function BasketPage() {
     return(
         <div className="flex flex-col gap-3 items-center w-full">
-            <h1 className="text-4xl font-bold">
+            <h1 className="text-3xl sm:text-4xl font-bold w-full text-left">
                 Basket
             </h1>
             <BasketContent/>

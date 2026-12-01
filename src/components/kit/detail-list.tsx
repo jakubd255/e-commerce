@@ -17,13 +17,22 @@ interface RowProps {
     label: string;
     children: React.ReactNode;
     stacked?: boolean;
+    stackedOnMobile?: boolean;
     bold?: boolean;
     valueClassName?: string;
 }
 
-export function DetailRow({label, children, stacked, bold, valueClassName}: RowProps) {
+export function DetailRow({label, children, stacked, stackedOnMobile, bold, valueClassName}: RowProps) {
     return(
-        <div className={cn("flex gap-x-4", stacked ? "flex-col" : "justify-between", bold && "font-bold")}>
+        <div className={cn(
+            "flex gap-x-4",
+            stacked
+                ? "flex-col"
+                : stackedOnMobile
+                    ? "flex-col sm:flex-row sm:justify-between"
+                    : "justify-between",
+            bold && "font-bold"
+        )}>
             <dt className={cn("shrink-0", !bold && "text-muted-foreground")}>
                 {label}
             </dt>

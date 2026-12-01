@@ -25,10 +25,10 @@ export default async function CheckoutPage() {
         country: "PL",
         currency: SHOP_CURRENCY,
         subtotal
-    });    
+    });
     
     return(
-        <div className="flex flex-col gap-6 w-full max-w-300">
+        <div className="flex flex-col gap-6 w-full">
             <h1 className="text-4xl font-bold">
                 Checkout
             </h1>
@@ -38,12 +38,12 @@ export default async function CheckoutPage() {
                 subtotal={subtotal}
                 country="PL"
             >
-                <div className="flex gap-12">
-                    <div className="flex flex-1">
+                <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
+                    <div className="order-2 flex min-w-0 flex-1 lg:order-1">
                         <CheckoutForm addresses={addresses}/>
                     </div>
-                    <div className="flex flex-col gap-6 flex-1">
-                        <div className="flex flex-col gap-3 overflow-y-auto w-full">
+                    <div className="order-1 flex min-w-0 flex-1 flex-col gap-6 lg:order-2">
+                        <div className="flex max-h-64 w-full flex-col gap-3 overflow-y-auto lg:max-h-none">
                             {items.map((item, index) => <CheckoutBasketItem item={item} key={index}/>)}
                         </div>
                         <CheckoutSummary/>

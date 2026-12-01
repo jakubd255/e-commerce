@@ -7,7 +7,7 @@ interface Props {
 
 export default function OrderAddress({title, address}: Props) {
     return(
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 w-max">
             <h3 className="font-semibold">
                 {title}
             </h3>
@@ -36,11 +36,6 @@ export default function OrderAddress({title, address}: Props) {
                 <span>
                     {address.postalCode} {address.city}
                 </span>
-                {/*address.region && (
-                    <span>
-                        {address.region}
-                    </span>
-                )*/}
                 <span>
                     {address.country}
                 </span>

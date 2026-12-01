@@ -14,8 +14,8 @@ interface Props {
 
 export function ShopListingLayout({header, products, page, pageSize, total}: Props) {
     return(
-        <div className="flex w-full max-w-250 flex-col gap-10">
-            <div className="flex justify-between items-end w-full">
+        <div className="flex w-full flex-col gap-10">
+            <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="flex flex-col gap-3">
                     {header}
                     <ProductsCount page={page} pageSize={pageSize} total={total}/>

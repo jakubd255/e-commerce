@@ -8,7 +8,7 @@ export default function OrderBankTransfer({order}: {order: Order}) {
     const {recipient, iban, bankName} = BANK_TRANSFER_DETAILS;
 
     return(
-        <div className="flex flex-col gap-3 w-full max-w-md text-sm">
+        <div className="flex flex-col gap-3 w-full text-sm">
             <p>
                 Please make a transfer using the details below. 
                 We will process your order once the payment is credited to our account.
@@ -20,7 +20,11 @@ export default function OrderBankTransfer({order}: {order: Order}) {
                 <DetailRow label="Bank">
                     {bankName}
                 </DetailRow>
-                <DetailRow label="Account number" valueClassName="font-mono whitespace-nowrap">
+                <DetailRow 
+                    label="Account number" 
+                    valueClassName="font-mono whitespace-nowrap" 
+                    stackedOnMobile
+                >
                     {iban}
                 </DetailRow>
                 <DetailRow label="Transfer title">

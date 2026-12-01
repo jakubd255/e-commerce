@@ -31,19 +31,19 @@ export default async function ProductPage({params}: Props) {
     const crumbs = await getCategoryBreadcrumbs(product.category.path);
 
     return(
-        <div className="flex gap-20 items-start">
-            <div className="flex flex-col gap-3">
-                {product.images.length && (
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 items-stretch lg:flex-row lg:gap-12 lg:items-start">
+            <div className="w-full lg:w-1/2 lg:max-w-xl lg:shrink-0">
+                {product.images.length > 0 && (
                     <ProductImagesGallery images={product.images}/>
                 )}
             </div>
-            <div className="flex flex-col gap-3">
-                <h1 className="text-4xl font-bold">
+            <div className="flex flex-col gap-3 min-w-0 lg:flex-1">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-wrap">
                     {product.name}
                 </h1>
                 <ShopBreadcrumbs
                     crumbs={crumbs}
-                    className="text-xl"
+                    className="text-base lg:text-xl"
                     enableLastHref
                 />
                 <p className="max-w-150 text-wrap whitespace-pre-line">

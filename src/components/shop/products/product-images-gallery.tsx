@@ -21,7 +21,7 @@ export default function ProductImagesGallery({images}: Props) {
     }, [api]);
 
     return(
-        <div className="w-full max-w-xl space-y-4">
+        <div className="w-full max-w-sm space-y-4 sm:max-w-md lg:mx-0 lg:max-w-none">
             <Carousel setApi={setApi} opts={{loop: false}}>
                 <CarouselContent>
                     {images.map((img, i) => (
@@ -33,7 +33,7 @@ export default function ProductImagesGallery({images}: Props) {
                     ))}
                 </CarouselContent>
             </Carousel>
-            <div className="flex gap-3">
+            <div className="flex gap-3 overflow-x-auto pb-1">
                 {images.map((img, i) => (
                     <button
                         key={img.url}
@@ -41,7 +41,7 @@ export default function ProductImagesGallery({images}: Props) {
                         onClick={() => api?.scrollTo(i)}
                         aria-current={i === current}
                         className={cn(
-                            "relative h-20 w-20 overflow-hidden rounded-md border-2 transition",
+                            "relative h-16 w-16 shrink-0 overflow-hidden rounded-md border-2 transition sm:h-20 sm:w-20",
                             i === current
                                 ? "border-primary opacity-100"
                                 : "border-transparent opacity-60 hover:opacity-100"
