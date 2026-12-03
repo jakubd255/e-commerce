@@ -22,7 +22,7 @@ export default async function OrderAdminPage({params}: Props) {
 
     return(
         <div className="flex flex-col gap-6 w-full sm:w-md">
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-4xl font-bold">
                 Order #{order.number}
             </h1>
             <Section title="Status">
