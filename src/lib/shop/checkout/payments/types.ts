@@ -1,16 +1,13 @@
-import { CheckoutContext } from "../types";
-
-export type ProviderId = "stripe" | "przelewy24" | "manual";
-
-export interface PaymentContext extends CheckoutContext {
-}
+export type ProviderId = "stripe" | "manual";
 
 export interface PaymentMethod {
     id: string;
     label: string;
     provider: ProviderId;
+    currencies: readonly string[];
     providerMethodTypes?: string[];
     expiresInMs?: number;
     instructions?: string;
-    isAvailable(ctx: CheckoutContext): boolean;
 }
+
+export const isOffsite = (m: PaymentMethod) => m.provider !== "manual";

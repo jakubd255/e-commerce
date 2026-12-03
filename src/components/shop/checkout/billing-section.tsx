@@ -3,12 +3,15 @@
 import Section from "@/components/kit/section";
 import BuyerTypeSelect, { BuyerType } from "./buyer-type-select";
 import { CheckboxField, TextareaField } from "@/components/kit/form/fields";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddressBlock from "./address-block";
 import { FieldGroup } from "@/components/kit/form/form";
 import { Address } from "@/db/schema/addresses";
 import { useDefaultAddresses } from "@/lib/shop/address/use-default-addresses";
 import { FieldErrors } from "@/lib/validation/checkout";
+import { useCheckout } from "./checkout-provider";
+import { useFormValues } from "@/lib/hooks/use-form-values";
+import { addressToValues, EMPTY_ADDRESS } from "@/lib/shop/address/values";
 
 interface Props {
     addresses: Address[];
@@ -17,13 +20,21 @@ interface Props {
 
 export default function BillingSection({addresses, errors}: Props) {
     const defaults = useDefaultAddresses(addresses);
+    const {setCountry} = useCheckout();
 
     const [buyerType, setBuyerType] = useState<BuyerType>(defaults.buyerType);
     const [shipToDifferent, setShipToDifferent] = useState(defaults.shipToDifferent);
+    const [notes, setNotes] = useState("");
+
+    const billing = useFormValues(defaults.billing ? addressToValues(defaults.billing) : EMPTY_ADDRESS);
+    const shipping = useFormValues(defaults.shipping ? addressToValues(defaults.shipping) : EMPTY_ADDRESS);
 
     const companyField = buyerType === "COMPANY" ? "required" : "hidden";
+    const country = shipToDifferent ? shipping.values.country : billing.values.country;
 
-    const [notes, setNotes] = useState("");
+    useEffect(() => {
+        setCountry(country);
+    }, [country, setCountry]);
     
     return(
         <Section title="Billing data">
@@ -34,10 +45,10 @@ export default function BillingSection({addresses, errors}: Props) {
                 />
                 <AddressBlock
                     name="billing"
+                    form={billing}
                     companyName={companyField}
                     taxId={companyField}
                     addresses={addresses}
-                    defaultAddress={defaults.billing}
                     errors={errors}
                 />
             </FieldGroup>
@@ -50,10 +61,10 @@ export default function BillingSection({addresses, errors}: Props) {
             {shipToDifferent && (
                 <AddressBlock
                     name="shipping"
+                    form={shipping}
                     companyName="optional"
                     taxId="hidden"
                     addresses={addresses}
-                    defaultAddress={defaults.shipping}
                     errors={errors}
                 />
             )}

@@ -15,7 +15,13 @@ interface Props {
 export default function DeliverySection({errors}: Props) {
     const {shippingOptions, shipping, setShippingId, currency, pickupPoint, setPickupPoint} = useCheckout();
 
-    if(!shipping) return null;
+    if(!shipping) return(
+        <Section title="Delivery">
+            <OptionNote>
+                We don't ship to this country yet.
+            </OptionNote>
+        </Section>
+    );
 
     return(
         <Section title="Delivery">

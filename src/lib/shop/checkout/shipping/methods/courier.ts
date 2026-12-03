@@ -1,4 +1,4 @@
-import { freeFrom } from "../free-from";
+import { FREE_SHIPPING_FROM } from "@/lib/shop/config";
 import { ShippingMethod } from "../types";
 
 export const courier: ShippingMethod = {
@@ -6,12 +6,18 @@ export const courier: ShippingMethod = {
     label: "Courier",
     destination: "ADDRESS",
     cod: false,
-    isAvailable: ctx => ["PL"].includes(ctx.country),
-    price: freeFrom(1500),
-    tracking: {
-        required: true,
-        url: n => null
-    }
+    rates: [
+        {
+            countries: ["PL"], 
+            price: 1500, 
+            freeFrom: FREE_SHIPPING_FROM
+        },
+        {
+            countries: ["DE", "CZ"], 
+            price: 4900
+        }
+    ],
+    tracking: {required: true}
 }
 
 export const courierCod: ShippingMethod = {
@@ -20,10 +26,12 @@ export const courierCod: ShippingMethod = {
     destination: "ADDRESS",
     cod: true,
     instructions: "Pay the courier when your parcel arrives. Cash or card, depending on the courier.",
-    isAvailable: ctx => ["PL"].includes(ctx.country),
-    price: freeFrom(2000),
-    tracking: {
-        required: true,
-        url: n => null
-    }
+    rates: [
+        {
+            countries: ["PL"], 
+            price: 2000, 
+            freeFrom: FREE_SHIPPING_FROM
+        }
+    ],
+    tracking: {required: true}
 }

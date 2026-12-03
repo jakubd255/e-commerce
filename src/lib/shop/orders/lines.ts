@@ -5,10 +5,10 @@ import { DbConstraintError } from "@/db/utils/errors";
 import { CONSTRAINTS } from "@/db/utils/errors/constraints";
 import { getShippingMethod } from "../checkout/shipping/registry";
 import { SHOP_CURRENCY } from "../config";
+import { shippingPrice } from "../checkout/rules";
 
 export type PlaceOrderData = Omit<OrderCreate, "subtotal" | "total" | "cartId" | "currency" | "shippingMethodName" | "shippingPrice">;
 export type OrderLine = Pick<CartItemExtended, "variant" | "quantity">;
-
 
 export const buildOrderLines = (items: CartItemExtended[]): OrderLine[] => {
     if(items.length === 0) {
@@ -31,15 +31,16 @@ export const calculateSubtotal = (lines: OrderLine[]) =>
 export const resolveShipping = (methodId: string, country: string, subtotal: number) => {
     const method = getShippingMethod(methodId);
     const ctx = {country, subtotal, currency: SHOP_CURRENCY};
+    const price = method ? shippingPrice(method, ctx) : null;
 
-    if(!method || !method.isAvailable(ctx)) {
+    if(!method || price === null) {
         throw new DbConstraintError("check", CONSTRAINTS.ordersShippingUnavailable);
     }
 
     return {
         shippingMethodId: method.id,
         shippingMethodName: method.label,
-        shippingPrice: method.price(ctx)
+        shippingPrice: price
     };
 }
 

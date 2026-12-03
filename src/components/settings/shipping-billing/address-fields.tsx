@@ -92,11 +92,6 @@ export default function AddressFields({bind, errors, companyName = "optional", t
                     errors={errors?.city}
                 />
             </Row>
-            {/*<TextField 
-                label={label("Region", false)}
-                {...bind("region")}
-                errors={errors?.region}
-            />*/}
         </>
     );
 }

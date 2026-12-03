@@ -10,7 +10,7 @@ interface StripeMethodConfig {
 export const createStripeMethod = ({id, label, types, currencies}: StripeMethodConfig): PaymentMethod => ({
     id,
     label,
+    currencies,
     provider: "stripe",
-    providerMethodTypes: types,
-    isAvailable: ctx => currencies.includes(ctx.currency)
+    providerMethodTypes: types
 });

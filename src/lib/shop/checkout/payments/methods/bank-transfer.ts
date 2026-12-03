@@ -8,7 +8,7 @@ export const bankTransfer: PaymentMethod = {
     id: "bank-transfer",
     label: "Traditional bank transfer",
     provider: "manual",
+    currencies: ["PLN", "EUR"],
     expiresInMs: 7 * 24 * 60 * 60 * 1000,
-    instructions,
-    isAvailable: ctx => ["PLN", "EUR"].includes(ctx.currency)
+    instructions
 }

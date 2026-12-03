@@ -1,4 +1,4 @@
-import { freeFrom } from "../free-from";
+import { FREE_SHIPPING_FROM } from "@/lib/shop/config";
 import { createPickupMethod } from "../pickup/factory";
 import { createStaticPickupProvider } from "../pickup/static";
 import { PickupPoint } from "../pickup/types";
@@ -46,7 +46,13 @@ export const parcelBox = createPickupMethod({
     id: "parcelbox-locker",
     label: "Parcel Box",
     pickup: createStaticPickupProvider(POINTS),
-    price: freeFrom(1500),
+    rates: [
+        {
+            countries: ["PL"],
+            price: 1500,
+            freeFrom: FREE_SHIPPING_FROM
+        }
+    ],
     tracking: {
         required: true,
         url: n => null

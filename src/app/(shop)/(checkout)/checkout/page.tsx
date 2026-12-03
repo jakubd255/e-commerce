@@ -6,7 +6,7 @@ import { getAddressesByUserId } from "@/db/queries/addresses";
 import { validateRequest } from "@/lib/auth/session";
 import { getCurrentCartItems } from "@/lib/shop/cart/current";
 import { countTotal } from "@/lib/shop/cart/total";
-import { getCheckoutOptions } from "@/lib/shop/checkout/options";
+import { getPaymentOptions, getShippingViews } from "@/lib/shop/checkout/options";
 import { SHOP_CURRENCY } from "@/lib/shop/config";
 import { Metadata } from "next";
 
@@ -18,14 +18,7 @@ export default async function CheckoutPage() {
     const {user} = await validateRequest();
     const addresses = user ? await getAddressesByUserId(user.id) : [];
     const items = await getCurrentCartItems();
-
     const subtotal = countTotal(items);
-
-    const {shipping, payments} = getCheckoutOptions({
-        country: "PL",
-        currency: SHOP_CURRENCY,
-        subtotal
-    });
     
     return(
         <div className="flex flex-col gap-6 w-full">
@@ -33,10 +26,10 @@ export default async function CheckoutPage() {
                 Checkout
             </h1>
             <CheckoutProvider
-                shippingOptions={shipping}
-                paymentOptions={payments}
+                shippingMethods={getShippingViews()}
+                paymentOptions={getPaymentOptions(SHOP_CURRENCY)}
                 subtotal={subtotal}
-                country="PL"
+                initialCountry="PL"
             >
                 <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
                     <div className="order-2 flex min-w-0 flex-1 lg:order-1">

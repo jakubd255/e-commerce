@@ -1,7 +1,9 @@
-import { getPaymentMethods } from "./payments/registry";
+import { paymentMethods } from "./payments/registry";
+import { isOffsite } from "./payments/types";
+import { availablePayments } from "./rules";
 import { PickupPoint } from "./shipping/pickup/types";
-import { getShippingMethods } from "./shipping/registry";
-import { CheckoutContext } from "./types";
+import { shippingMethods } from "./shipping/registry";
+import { ShippingRate } from "./shipping/types";
 
 export interface PaymentOption {
     id: string;
@@ -10,34 +12,35 @@ export interface PaymentOption {
     instructions?: string;
 }
 
-export interface ShippingOption {
+export interface ShippingView {
     id: string;
     label: string;
-    price: number;
     cod: boolean;
     destination: "ADDRESS" | "PICKUP_POINT";
+    rates: readonly ShippingRate[];
     pickupPicker?: string;
     pickupPoints?: PickupPoint[];
     instructions?: string;
 }
 
-export const getCheckoutOptions = (ctx: CheckoutContext) => {
-    return {
-        shipping: getShippingMethods(ctx).map(s => ({
-            id: s.id,
-            label: s.label,
-            price: s.price(ctx),
-            cod: s.cod,
-            destination: s.destination,
-            instructions: s.instructions,
-            pickupPicker: s.pickup?.picker,
-            pickupPoints: s.pickup?.points?.filter(p => p.country === ctx.country)
-        })),
-        payments: getPaymentMethods(ctx).map(p => ({
-            id: p.id,
-            label: p.label,
-            offsite: p.provider !== "manual",
-            instructions: p.instructions
-        }))
-    }
-}
+export type ShippingOption = Omit<ShippingView, "rates"> & {price: number};
+
+export const getShippingViews = (): ShippingView[] =>
+    shippingMethods.map(m => ({
+        id: m.id,
+        label: m.label,
+        cod: m.cod,
+        destination: m.destination,
+        rates: m.rates,
+        instructions: m.instructions,
+        pickupPicker: m.pickup?.picker,
+        pickupPoints: m.pickup?.points ? [...m.pickup.points] : undefined
+    }));
+
+export const getPaymentOptions = (currency: string): PaymentOption[] =>
+    availablePayments(paymentMethods, currency).map(p => ({
+        id: p.id,
+        label: p.label,
+        offsite: isOffsite(p),
+        instructions: p.instructions
+    }));
