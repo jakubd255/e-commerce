@@ -1,16 +1,17 @@
 "use server";
 
 import { createEmailVerificationToken } from "@/db/queries/tokens";
-import { createUser, getUserByEmail } from "@/db/queries/users";
 import { actionFailure } from "@/lib/utils/action-result";
 import { sendVerificationToken } from "@/lib/email";
 import { registerSchema } from "@/lib/validation/auth";
 import { redirect } from "next/navigation";
 import { parseFormData } from "@/lib/utils/form-data-parser";
+import { withDbErrors } from "@/db/utils/errors";
+import { userDbErrors } from "@/db/utils/errors/users";
+import { createUserAggregate } from "@/db/queries/users";
 
 export default async function registerAction(_: unknown, data: FormData) {
     const validationResult = parseFormData(registerSchema, data);
-
     if(!validationResult.success) {
         const {name, email} = validationResult.rawData;
         return actionFailure(validationResult.errors).data({name, email}).build();
@@ -18,20 +19,15 @@ export default async function registerAction(_: unknown, data: FormData) {
 
     const {name, email, password} = validationResult.data;
 
-    const existingUser = await getUserByEmail(email);
+    const result = await withDbErrors(() => createUserAggregate(name, email, password), userDbErrors);
+    if(!result.ok) {
+        return actionFailure().errors(result.error).data({name, email}).build();
+    }
 
-    if(!existingUser) {
-        const user = await createUser(name, email, password);
-        const token = await createEmailVerificationToken(user.id);
-        sendVerificationToken(email, token.code);
-        redirect(`/auth/verify-email?userId=${user.id}`);
-    }
-    else if(!existingUser.verified) {
-        const token = await createEmailVerificationToken(existingUser.id);
-        sendVerificationToken(email, token.code);
-        redirect(`/auth/verify-email?userId=${existingUser.id}`);
-    }
-    else {
-        return actionFailure({email: ["This email is taken"]}).data({email, name}).build();
-    }
+    const {id} = result.value;
+
+    const token = await createEmailVerificationToken(id);
+    await sendVerificationToken(email, token.code);
+
+    redirect(`/auth/verify-email?userId=${id}`);
 }

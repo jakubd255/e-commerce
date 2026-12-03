@@ -1,7 +1,7 @@
 import { users } from "../schema";
 import { buildGenericWhere, createOrderBy } from "./generic";
 
-const userSearchColumns = [users.id, users.name, users.role, users.bio, users.email, users.pendingEmail];
+const userSearchColumns = [users.id, users.name, users.role, users.email, users.pendingEmail];
 
 const userSortMap = {
     id: users.id,

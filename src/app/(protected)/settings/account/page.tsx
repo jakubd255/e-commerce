@@ -3,12 +3,11 @@ import EmailSection from "@/components/settings/account/email-section";
 import PasswordSection from "@/components/settings/account/password-section";
 import DeleteAccountSection from "@/components/settings/account/delete-account-section";
 import { Metadata } from "next";
-import { APP_TITLE } from "@/lib/constants";
 import { requireAuth } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-    title: `Account | ${APP_TITLE}`
-};
+    title: "Account"
+}
 
 export default async function SettingsAccountPage() {
     const {user} = await requireAuth();

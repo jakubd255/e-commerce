@@ -7,7 +7,7 @@ import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { validateRequest } from "@/lib/auth/session";
 import { sendVerificationToken } from "@/lib/email";
 import { updateEmailSchema } from "@/lib/validation/auth";
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { parseFormData } from "@/lib/utils/form-data-parser";
 
 export default async function updateEmailAction(_: unknown, data: FormData) {
@@ -39,7 +39,7 @@ export default async function updateEmailAction(_: unknown, data: FormData) {
 
     await logEmailChange(user.id, user.email, email);
 
-    revalidatePath("/");
+    refresh();
 
     return actionSuccess().build();
 }

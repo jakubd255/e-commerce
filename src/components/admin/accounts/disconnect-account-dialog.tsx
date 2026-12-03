@@ -10,7 +10,7 @@ interface Props {
 
 export default function DisconnectAccountDialog({account}: Props) {
     const {close} = useDialogControl();
-    const [_, action, pending] = useFormAction(disconnectOAuthAccountAction.bind(null, account.id, false), {onSuccess: close});
+    const [_, action, pending] = useFormAction(disconnectOAuthAccountAction.bind(null, account.id), {onSuccess: close});
 
     return(
         <ActionDialog

@@ -10,6 +10,9 @@ import { redirect } from "next/navigation";
 import { loginSchema } from "@/lib/validation/auth";
 import { logLogInFailed, logLogInSuccess } from "@/db/queries/audit-logs";
 import { parseFormData } from "@/lib/utils/form-data-parser";
+import { getCurrentCart } from "@/lib/shop/cart/current";
+import { mergeGuestCartAggregate } from "@/db/queries/carts";
+import { mergeCart } from "@/lib/shop/cart/merge";
 
 export default async function logInAction(_: unknown, data: FormData) {
     const validationResult = parseFormData(loginSchema, data);
@@ -38,11 +41,12 @@ export default async function logInAction(_: unknown, data: FormData) {
     if(user.verified) {
         await createSessionCookie(user.id);
         await logLogInSuccess(user.id);
+        await mergeCart(user.id);
+
         redirect(redirectTo ?? "/");
     }
-    else {
-        const token = await createEmailVerificationToken(user.id);
-        sendVerificationToken(email, token.code);
-        redirect(`/auth/verify-email?userId=${user.id}`);
-    }
+    
+    const token = await createEmailVerificationToken(user.id);
+    sendVerificationToken(email, token.code);
+    redirect(`/auth/verify-email?userId=${user.id}`);
 }

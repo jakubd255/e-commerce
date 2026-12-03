@@ -1,13 +1,12 @@
 import { Metadata } from "next";
-import { APP_TITLE } from "@/lib/constants";
 import { requireAuth } from "@/lib/auth/session";
 import ProvidersList from "@/components/settings/connected-accounts/providers-list";
 import AccountLinkErrorToast from "@/components/settings/connected-accounts/account-link-error-toast";
 import { getOAuthAccountsByUserId } from "@/db/queries/accounts";
 
 export const metadata: Metadata = {
-    title: `Connected accounts | ${APP_TITLE}`
-};
+    title: "Connected accounts"
+}
 
 export default async function SettingsConnectionstPage() {
     const {user} = await requireAuth();

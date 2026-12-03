@@ -25,13 +25,13 @@ const lucia = new Lucia(adapter, {
             email: databaseUserAttributes.email,
             pendingEmail: databaseUserAttributes.pendingEmail,
             verified: databaseUserAttributes.verified,
-            profileImage: databaseUserAttributes.profileImage,
-            bio: databaseUserAttributes.bio,
             hasPassword: !!databaseUserAttributes.password,
             role: databaseUserAttributes.role,
             blocked: databaseUserAttributes.blocked,
+            defaultShippingAddressId: databaseUserAttributes.defaultShippingAddressId,
+            defaultBillingAddressId: databaseUserAttributes.defaultBillingAddressId,
             createdAt: databaseUserAttributes.createdAt
         }
-    },
+    }
 });
 export default lucia;

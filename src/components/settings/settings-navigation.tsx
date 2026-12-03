@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ClipboardClock, Settings, User, Link as LinkIcon } from "lucide-react";
+import { ClipboardClock, Settings, User, Link as LinkIcon, MapPinned } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +13,11 @@ export default function SettingsNavigation() {
             label: "Profile",
             path: "/settings/profile",
             icon: User
+        },
+        {
+            label: "Shipping & Billing",
+            path: "/settings/shipping-billing",
+            icon: MapPinned
         },
         {
             label: "Account",

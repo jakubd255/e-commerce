@@ -1,7 +1,6 @@
 "use client";
 
 import UpdateProfileForm from "@/components/settings/profile/update-profile-form";
-import UpdateProfileImage from "@/components/settings/profile/update-profile-image";
 import { User } from "@/db/schema/users";
 
 interface Props {
@@ -16,7 +15,6 @@ export default function ProfileSection({user}: Props) {
             </h2>
             <div className="gap-6 lg:gap-10 flex lg:flex-row flex-col-reverse">
                 <UpdateProfileForm user={user}/>
-                <UpdateProfileImage user={user}/>
             </div>
         </section>
     );

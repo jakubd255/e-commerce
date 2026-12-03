@@ -7,7 +7,7 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { redirect } from "next/navigation";
 import lucia from "@/lib/auth/lucia";
 import { logForceLogout } from "@/db/queries/audit-logs";
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 
 export default async function deleteSessionAction(id: string) {
     const {user, session: currentSession} = await validateRequest();
@@ -35,7 +35,7 @@ export default async function deleteSessionAction(id: string) {
 
     lucia.invalidateSession(session.id);
 
-    revalidatePath("/settings/sessions");
+    refresh();
 
     return actionSuccess().build();
 }

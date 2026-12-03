@@ -6,19 +6,32 @@ import { APP_TITLE } from "@/lib/constants";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: `Log in to ${APP_TITLE}`,
-};
+    title: {
+        absolute: `Log in to ${APP_TITLE}`
+    }
+}
 
-export default function LogInPage() {
+interface Props {
+    searchParams: Promise<{redirectTo?: string}>;
+}
+
+export default async function LogInPage({searchParams}: Props) {
+    const {redirectTo} = await searchParams;
+
     return(
         <div className="flex flex-col gap-6">
             <h1 className="text-4xl font-bold text-center">
                 Log in
             </h1>
-            <LogInForm/>
+            <LogInForm redirectTo={redirectTo}/>
             <SeparatorWithText text="OR"/>
-            <ContinueWithProviders/>
-            <AuthFormNavigate text="Don't have an account?" href="register" name="Register"/>
+            <ContinueWithProviders redirectTo={redirectTo}/>
+            <AuthFormNavigate 
+                text="Don't have an account?" 
+                href="register" 
+                name="Register"
+                redirectTo={redirectTo}
+            />
         </div>
     );
 }

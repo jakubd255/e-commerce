@@ -1,4 +1,4 @@
-import { countAuditLogsAdmin, getAuditLogsAdmin } from "@/db/queries/audit-logs";
+import { getAuditLogsAdmin } from "@/db/queries/audit-logs";
 import { requireAuth } from "@/lib/auth/session";
 import { AuditLogSearchParams, parseAuditLogParams } from "./params";
 import { columns } from "./columns";
@@ -15,18 +15,15 @@ export default async function AdminAuditLogsPage({searchParams}: Props) {
     const params = await searchParams;
     const parsedParams = parseAuditLogParams(params);
 
-    const [logs, count] = await Promise.all([
-        getAuditLogsAdmin(parsedParams), 
-        countAuditLogsAdmin(parsedParams)
-    ]);
+    const {rows, total} = await getAuditLogsAdmin(parsedParams);
 
     return(
         <AdminTablePageLayout
             title="Audit logs"
             toolbar={<AuditLogsTableToolbar/>}
             columns={columns}
-            data={logs}
-            totalCount={count}
+            data={rows}
+            totalCount={total}
             page={parsedParams.page}
             pageSize={parsedParams.pageSize}
         />

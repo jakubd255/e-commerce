@@ -1,12 +1,11 @@
 import SessionCard from "@/components/settings/sessions/session-card";
 import { getSessionsByUserId } from "@/db/queries/sessions";
 import { requireAuth } from "@/lib/auth/session";
-import { APP_TITLE } from "@/lib/constants";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: `Sessions | ${APP_TITLE}`,
-};
+    title: "Sessions"
+}
 
 export default async function SettingsSessionsPage() {
     const {user, session: currentSession} = await requireAuth();

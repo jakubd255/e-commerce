@@ -18,6 +18,8 @@ export default function UserActionDropdown({row}: Props) {
     const user = row.original;
     const {user: sessionUser} = useSession();
 
+    if(!sessionUser) return null;
+
     const handleResendToken = async () => {
         const result = await resendVerifyUserAction(user.id);
         handleActionResult(result);

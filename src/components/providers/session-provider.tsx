@@ -1,11 +1,10 @@
 "use client";
 
-import { Session, User } from "lucia";
+import { User } from "lucia";
 import { createContext, useContext, useState } from "react";
 
 interface ContextValueType {
-    user: User;
-    session: Session;
+    user: User | null;
 }
 
 interface ContextType extends ContextValueType{
@@ -15,14 +14,14 @@ interface ContextType extends ContextValueType{
 const SessionContext = createContext<ContextType | undefined>(undefined);
 
 export const SessionProvider = ({children, value}: React.PropsWithChildren<{value: ContextValueType}>) => {
-    const [user, setUser] = useState<User>(value.user);
+    const [user, setUser] = useState<User | null>(value.user);
 
     const updateUser = (updatedUser: Partial<User>) => {
-        setUser((prevUser) => ({...prevUser, ...updatedUser})
-    )};
+        setUser((prevUser) => (prevUser ? {...prevUser, ...updatedUser} : null));
+    }
     
     return(
-        <SessionContext.Provider value={{...value, user, updateUser }}>
+        <SessionContext.Provider value={{user, updateUser}}>
             {children}
         </SessionContext.Provider>
     );
@@ -34,4 +33,4 @@ export const useSession = () => {
         throw new Error("useSession must be used within SessionProvider");
     }
     return context;
-};
+}

@@ -1,5 +1,5 @@
 import { columns } from "./columns";
-import { countUsersAdmin, getUsersAdmin } from "@/db/queries/users";
+import { getUsersAdmin } from "@/db/queries/users";
 import { requireAuth } from "@/lib/auth/session";
 import UsersTableToolbar from "@/components/admin/users/users-table-toolbar";
 import { parseUserParams, UserSearchParams } from "./params";
@@ -15,18 +15,15 @@ export default async function AdminUsersPage({searchParams}: Props) {
     const params = await searchParams;
     const parsedParams = parseUserParams(params);
 
-    const [users, count] = await Promise.all([
-        getUsersAdmin(parsedParams), 
-        countUsersAdmin(parsedParams)
-    ]);
+    const {rows, total} = await getUsersAdmin(parsedParams);
 
     return(
         <AdminTablePageLayout
             title="Users"
             toolbar={<UsersTableToolbar/>}
             columns={columns}
-            data={users}
-            totalCount={count}
+            data={rows}
+            totalCount={total}
             page={parsedParams.page}
             pageSize={parsedParams.pageSize}
         />

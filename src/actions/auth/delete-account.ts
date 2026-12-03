@@ -37,9 +37,8 @@ export default async function deleteAccountAction(_: unknown, data: FormData) {
 
     await logUserDeleted(session.user!.id, user.id);
 
-    deleteUserById(user.id);
-
-    terminateSession(session.session.id);
+    await deleteUserById(user.id);
+    await terminateSession(session.session.id);
 
 	redirect("/auth/log-in");
 }

@@ -2,7 +2,7 @@ import { requireAuth } from "@/lib/auth/session";
 import { columns } from "./columns";
 import AccountsTableToolbar from "@/components/admin/accounts/accounts-table-toolbar";
 import { getUserById } from "@/db/queries/users";
-import { countOAuthAccountsAdmin, getOAuthAccountsAdmin } from "@/db/queries/accounts";
+import { getOAuthAccountsAdmin } from "@/db/queries/accounts";
 import { AccountSearchParams, parseAccountsParams } from "./params";
 import AdminTablePageLayout from "@/components/admin/table-page-layout";
 
@@ -16,9 +16,8 @@ export default async function AdminOAuthAccountsPage({searchParams}: Props) {
     const params = await searchParams;
     const parsedParams = parseAccountsParams(params);
 
-    const [accounts, count, user] = await Promise.all([
+    const [{rows, total}, user] = await Promise.all([
         getOAuthAccountsAdmin(parsedParams), 
-        countOAuthAccountsAdmin(parsedParams),
         params.userId ? getUserById(params.userId) : undefined
     ]);
 
@@ -27,8 +26,8 @@ export default async function AdminOAuthAccountsPage({searchParams}: Props) {
             title="OAuth accounts"
             toolbar={<AccountsTableToolbar user={user}/>}
             columns={columns}
-            data={accounts}
-            totalCount={count}
+            data={rows}
+            totalCount={total}
             page={parsedParams.page}
             pageSize={parsedParams.pageSize}
         />

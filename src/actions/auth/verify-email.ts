@@ -3,6 +3,7 @@
 import { getTokenByCode } from "@/db/queries/tokens";
 import { getUserById, updateUser } from "@/db/queries/users";
 import { createSessionCookie } from "@/lib/auth/session";
+import { mergeCart } from "@/lib/shop/cart/merge";
 import { actionFailure } from "@/lib/utils/action-result";
 import { parseFormData } from "@/lib/utils/form-data-parser";
 import { verifyEmailSchema } from "@/lib/validation/auth";
@@ -29,6 +30,7 @@ export default async function verifyEmailAction(_: unknown, data: FormData) {
     if(!user.verified) {
         await updateUser(userId, {verified: true});
         await createSessionCookie(userId);
+        await mergeCart(userId);
     }
     else if(user.pendingEmail) {
         await updateUser(user.id, {email: user.pendingEmail, pendingEmail: null});

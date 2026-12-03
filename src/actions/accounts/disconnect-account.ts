@@ -5,9 +5,8 @@ import { actionFailure, actionSuccess } from "@/lib/utils/action-result";
 import { hasPermission } from "@/lib/auth/permissions";
 import { validateRequest } from "@/lib/auth/session";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 
-export default async function disconnectOAuthAccountAction(id: string, redirectToSettings: boolean = false) {
+export default async function disconnectOAuthAccountAction(id: string) {
     const {user} = await validateRequest();
     if(!user) {
         return actionFailure().build();
@@ -23,10 +22,6 @@ export default async function disconnectOAuthAccountAction(id: string, redirectT
     }
 
     await deleteOAuthAccountById(id);
-
-    if(redirectToSettings) {
-        redirect("/settings/connected-accounts");
-    }
 
     revalidatePath("/admin/accounts");
 

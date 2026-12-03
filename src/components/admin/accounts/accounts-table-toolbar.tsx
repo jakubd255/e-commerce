@@ -5,7 +5,7 @@ import { BaseTableToolbar } from "../base-table-toolbar";
 import { User } from "@/db/schema/users";
 
 interface Props {
-    user?: User;
+    user?: User | null;
 }
 
 export default function AccountsTableToolbar({user}: Props) {

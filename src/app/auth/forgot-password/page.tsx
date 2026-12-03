@@ -1,4 +1,9 @@
 import RequestResetPassword from "@/components/auth/request-reset-password";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Forgot password"
+}
 
 export default function RequestResetPasswordPage() {
     return(
